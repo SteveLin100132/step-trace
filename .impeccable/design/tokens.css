@@ -1,0 +1,134 @@
+/* 步跡 StepTrace design tokens
+   色系取自 TrendLink（海軍藍、金橘、冷灰），其他（字型、圓角、元件）為步跡自有。
+   金橘 --st-live 只代表「正在錄製」，不可用在按鈕、連結或一般強調。 */
+
+/* 中文用系統字型（台灣字形，不打包）；數字用打包在本機的 Barlow Semi Condensed，是步跡的招牌字。 */
+
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("assets/fonts/barlow-semi-condensed-400-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("assets/fonts/barlow-semi-condensed-700-latin.woff2") format("woff2");
+}
+
+:root {
+  /* ---- 底與紙 ---- */
+  --st-ground: #eef1f6;        /* side panel、頁面底色 */
+  --st-paper: #ffffff;         /* 號碼布、清單卡 */
+  --st-paper-sunken: #f6f8fb;  /* 輸入框、表頭 */
+  --st-board: #161c28;         /* 計時板、播放舞台 */
+  --st-board-2: #262e3d;       /* 計時板上的次層 */
+
+  /* ---- 文字 ---- */
+  --st-text: #161c28;
+  --st-text-2: #3a4456;        /* 內文 */
+  --st-text-3: #556175;        /* 說明、時間（白底對比 ≥ 5.9:1） */
+  --st-text-on-board: #ffffff;
+  --st-text-on-board-2: #aab5c6;
+
+  /* ---- 線 ---- */
+  --st-line: #e1e6ee;
+  --st-line-strong: #cbd3df;
+
+  /* ---- 品牌：海軍藍（結構、主要動作、選取） ---- */
+  --st-navy: #1b4f9c;
+  --st-navy-hover: #163f7d;
+  --st-navy-press: #112f5d;
+  --st-navy-soft: #eef4fb;
+  --st-navy-mid: #4d84cb;
+  --st-link: #1f5aa6;
+  --st-focus: #348bc9;
+
+  /* ---- 錄製中：金橘（只代表正在錄） ---- */
+  --st-live: #ed9b26;
+  --st-live-soft: #fdf4e6;
+  --st-live-ring: #fbe7c6;
+  --st-live-ink: #8f4712;      /* 金橘淺底上的文字 */
+  --st-paused: #c3cbd8;        /* 已暫停：計時板、膠囊的狀態與時間 */
+  --st-resume-soft: #e6eef8;   /* 「繼續」按鈕的淺藍底 */
+
+  /* ---- 語意 ---- */
+  --st-danger: #c93b3b;
+  --st-danger-hover: #a92f2f;
+  --st-danger-soft: #fbeaea;
+  --st-danger-ink: #8e2626;
+  --st-success: #2e9e6b;
+  --st-success-soft: #e7f6ee;
+  --st-success-ink: #1d6b48;
+  --st-warning-soft: #fcf3da;
+  --st-warning-ink: #7a5600;
+  --st-warning: #e3a008;
+
+  /* ---- 元件細節（原本寫死在 components.css 與畫面稿的顏色，任務 08 整理成 token） ---- */
+  --st-line-hover: #b4bfcd;                 /* 一般按鈕 hover 邊框 */
+  --st-placeholder: #7a8597;                /* 輸入框提示文字 */
+  --st-row-hover: #fafbfd;                  /* 表格列 hover */
+  --st-navy-line: #cfdcf0;                  /* 海軍淺底上的邊框（批次操作列） */
+  --st-ink-hover: rgba(22, 28, 40, 0.06);   /* ghost、圖示按鈕 hover 疊色 */
+  --st-scrim: rgba(22, 28, 40, 0.42);       /* 對話框背後的遮罩 */
+  --st-focus-glow: rgba(52, 139, 201, 0.2); /* 輸入框聚焦光暈 */
+  --st-capsule-divider: #3a4456;            /* 膠囊內的分隔線 */
+  --st-capsule-icon: #dfe5ee;               /* 膠囊上的圖示按鈕 */
+  --st-capsule-grip: #6c798e;               /* 膠囊拖曳把手 */
+
+  /* ---- 計時點階級（大小固定，跨畫面一致） ---- */
+  --st-mark-1: 10px;  /* 換頁、開始錄製 */
+  --st-mark-2: 7px;   /* 角色、情境 */
+  --st-mark-3: 5px;   /* 動作、重設 */
+  --st-mark-1-color: var(--st-navy);
+  --st-mark-2-color: var(--st-navy-mid);
+  --st-mark-3-color: #8a96a8;
+
+  /* ---- 字型 ---- */
+  --st-font: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+  --st-font-num: "Barlow Semi Condensed", "Avenir Next Condensed", system-ui, sans-serif;
+
+  --st-fs-11: 11px;   /* 標籤、說明 */
+  --st-fs-12: 12px;   /* 次要內文 */
+  --st-fs-13: 13px;   /* 內文、按鈕 */
+  --st-fs-15: 15px;   /* 區塊標題 */
+  --st-fs-18: 18px;   /* 回放頁標題 */
+  --st-fs-20: 20px;   /* 號碼布上的操作情境 */
+  --st-fs-22: 22px;   /* 頁面標題 */
+  --st-num-13: 13px;  /* 清單時間 */
+  --st-num-20: 20px;  /* 回放時間 */
+  --st-num-44: 44px;  /* side panel 大會計時 */
+
+  /* ---- 間距（4 的倍數） ---- */
+  --st-s1: 4px;
+  --st-s2: 8px;
+  --st-s3: 12px;
+  --st-s4: 16px;
+  --st-s5: 20px;
+  --st-s6: 24px;
+  --st-s8: 32px;
+
+  /* ---- 圓角 ---- */
+  --st-r-chip: 4px;
+  --st-r-control: 6px;
+  --st-r-card: 8px;
+  --st-r-capsule: 999px;  /* 只用在浮動膠囊 */
+
+  /* ---- 陰影 ---- */
+  --st-shadow-pop: 0 8px 24px rgba(22, 28, 40, 0.14), 0 2px 6px rgba(22, 28, 40, 0.08);
+  --st-shadow-capsule: 0 6px 18px rgba(22, 28, 40, 0.22), 0 1px 3px rgba(22, 28, 40, 0.16);
+  --st-shadow-seg: 0 1px 2px rgba(22, 28, 40, 0.12);    /* 切換鈕選中那一格 */
+  --st-shadow-knob: 0 1px 3px rgba(22, 28, 40, 0.25);   /* 回放時間軸把手 */
+
+  /* ---- 動態 ---- */
+  --st-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --st-dur-fast: 120ms;
+  --st-dur: 200ms;
+
+  /* ---- 尺寸 ---- */
+  --st-h-control: 32px;
+  --st-h-control-lg: 36px;
+}

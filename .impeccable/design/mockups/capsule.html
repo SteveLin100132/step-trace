@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>步跡 StepTrace：網頁浮動錄製狀態</title>
+<link rel="stylesheet" href="../components.css">
+<style>
+  body { background: #d9dfe8; }
+  .board { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 32px; padding: 32px; max-width: 1440px; }
+  .cap { font-size: 12px; color: var(--st-text-2); margin: 0 0 8px 2px; }
+  .cap b { color: var(--st-text); font-weight: 700; margin-right: 6px; }
+  /* 被錄的網頁：使用者的網站，故意用中性樣式 */
+  .site { position: relative; height: 720px; background: #fff; border-radius: 10px; overflow: hidden; font-family: system-ui, "PingFang TC", sans-serif; color: #222; box-shadow: 0 1px 2px rgba(22,28,40,.08); }
+  .site-nav { height: 52px; background: #f3f4f6; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; gap: 24px; padding: 0 28px; font-size: 14px; color: #555; }
+  .site-nav b { color: #111; margin-right: 16px; }
+  .site-body { padding: 32px 40px; max-width: 720px; }
+  .site-body h2 { font-size: 22px; font-weight: 600; margin-bottom: 20px; }
+  .site label { display: block; font-size: 13px; color: #555; margin: 16px 0 6px; }
+  .site .in { height: 38px; border: 1px solid #d1d5db; border-radius: 6px; padding: 0 12px; display: flex; align-items: center; font-size: 14px; }
+  .site .ta { height: 120px; align-items: flex-start; padding-top: 10px; }
+  .site .sub { margin-top: 24px; display: inline-flex; background: #2f7d4f; color: #fff; border-radius: 6px; padding: 9px 18px; font-size: 14px; }
+  /* ===== 浮動膠囊（實作時放在 Shadow DOM 裡，外層加 rr-block） ===== */
+  .st-capsule {
+    display: inline-flex; align-items: center; gap: 10px; height: 40px; padding: 0 6px 0 14px;
+    border-radius: var(--st-r-capsule); background: var(--st-board); color: #fff;
+    box-shadow: var(--st-shadow-capsule); font-family: var(--st-font); font-size: var(--st-fs-12);
+  }
+  .st-capsule .live { font-size: var(--st-fs-12); }
+  .st-capsule .t { font-size: 18px; font-weight: 700; color: var(--st-live); line-height: 1; }
+  .st-capsule .div { width: 1px; height: 18px; background: var(--st-capsule-divider); }
+  .st-capsule button { width: 28px; height: 28px; border-radius: 50%; border: 0; background: transparent; color: var(--st-capsule-icon); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  .st-capsule button:hover { background: var(--st-board-2); color: #fff; }
+  .st-capsule .grip { color: var(--st-capsule-grip); cursor: grab; margin-right: -4px; }
+  .site .st-capsule { position: absolute; right: 20px; bottom: 20px; }
+  .st-capsule.is-min { padding: 0 6px 0 12px; gap: 8px; }
+  .st-capsule.is-paused .t { color: var(--st-text-on-board-2); }
+  .st-capsule.is-paused .pause-dot { width: 8px; height: 8px; border-radius: 2px; background: var(--st-text-on-board-2); }
+  .st-capsule.is-saved { background: var(--st-paper); color: var(--st-success-ink); border: 1px solid var(--st-line); padding: 0 14px; }
+  .st-capsule.is-saved a { color: var(--st-link); text-decoration: none; font-weight: 500; }
+  .specs { display: grid; gap: var(--st-s5); align-content: start; }
+  .spec { background: var(--st-ground); border-radius: 10px; padding: var(--st-s4); }
+  .spec h3 { font-size: var(--st-fs-13); font-weight: 700; margin-bottom: 4px; }
+  .spec p { font-size: var(--st-fs-12); color: var(--st-text-2); margin-bottom: var(--st-s3); }
+</style>
+</head>
+<body>
+<main class="board">
+  <section>
+    <p class="cap"><b>錄製中的網頁</b>膠囊固定在右下角，可以拖到其他角落</p>
+    <div class="site">
+      <div class="site-nav"><b>Acme HR</b><span>首頁</span><span>請假</span><span>簽核</span><span style="color:#111">考核</span><span style="margin-left:auto">林小美</span></div>
+      <div class="site-body">
+        <h2>2026 年度考核：自評</h2>
+        <label>本年度主要成果</label><div class="in ta">完成請假流程改版，簽核時間從平均 2 天縮短到半天。</div>
+        <label>下年度目標</label><div class="in">導入線上考核與 360 度回饋</div>
+        <span class="sub">儲存自評</span>
+      </div>
+      <div class="st-capsule rr-block" role="status" aria-label="步跡錄製中，已錄 5 分 47 秒">
+        <span class="live"><span class="live-dot"></span>錄製中</span>
+        <span class="t num">05:47</span>
+        <span class="div"></span>
+        <button aria-label="停止並存檔"><i data-lucide="square" class="icon"></i></button>
+        <button aria-label="收合"><i data-lucide="minus" class="icon"></i></button>
+        <span class="grip" aria-hidden="true"><i data-lucide="grip-vertical" class="icon icon-sm"></i></span>
+      </div>
+    </div>
+  </section>
+
+  <aside class="specs">
+    <div>
+      <p class="cap"><b>膠囊的四種狀態</b></p>
+    </div>
+    <div class="spec">
+      <h3>錄製中</h3>
+      <p>金橘點與時間。可以停止、收合、拖動位置。</p>
+      <div class="st-capsule"><span class="live"><span class="live-dot"></span>錄製中</span><span class="t num">05:47</span><span class="div"></span><button aria-label="停止並存檔"><i data-lucide="square" class="icon"></i></button><button aria-label="收合"><i data-lucide="minus" class="icon"></i></button></div>
+    </div>
+    <div class="spec">
+      <h3>已收合</h3>
+      <p>只留點和時間，點一下展開。</p>
+      <div class="st-capsule is-min"><span class="live-dot" aria-hidden="true"></span><span class="t num">05:47</span><button aria-label="展開"><i data-lucide="chevron-left" class="icon"></i></button></div>
+    </div>
+    <div class="spec">
+      <h3>暫停中</h3>
+      <p>在步跡裡回放時暫停錄製，關掉回放就會繼續錄。</p>
+      <div class="st-capsule is-paused"><span class="pause-dot" aria-hidden="true"></span><span>回放中，暫停錄製</span><span class="t num">05:47</span></div>
+    </div>
+    <div class="spec">
+      <h3>已存檔</h3>
+      <p>停止後顯示 3 秒再消失。</p>
+      <div class="st-capsule is-saved"><i data-lucide="circle-check" class="icon"></i><span>已存檔 · 5 分 47 秒</span><a href="side-panel.html">開啟步跡</a></div>
+    </div>
+  </aside>
+</main>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script>lucide.createIcons();</script>
+</body>
+</html>

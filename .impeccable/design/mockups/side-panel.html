@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>步跡 StepTrace：side panel 畫面稿</title>
+<link rel="stylesheet" href="../components.css">
+<style>
+  body { background: #d9dfe8; }
+  .board { display: flex; gap: 32px; align-items: flex-start; padding: 32px; min-width: max-content; }
+  .col > .cap { font-size: 12px; color: var(--st-text-2); margin: 0 0 8px 2px; }
+  .col > .cap b { color: var(--st-text); font-weight: 700; margin-right: 6px; }
+  .panel { width: 360px; background: var(--st-ground); border-radius: 10px; box-shadow: 0 1px 2px rgba(22,28,40,.08); padding: 0 var(--st-s3) var(--st-s4); }
+  /* 目前分頁資訊列：Chrome 的 side panel 標題列已經有步跡圖示和名稱，這裡不再放 logo。
+     圓點：可以錄＝綠；不能錄＝灰並改寫成原因（例如「chrome:// 頁面不能錄製」）；錄製中＝金橘「正在錄製 網域」；
+     錄製中但目前分頁不是起始分頁＝金橘「正在錄製另一個分頁 · 切換過去」（連結按鈕）。 */
+  .panel { padding-top: 4px; }
+  .tabbar { display: flex; justify-content: space-between; align-items: center; gap: var(--st-s2); height: 30px; font-size: var(--st-fs-11); }
+  .tabbar p { display: flex; align-items: center; gap: 6px; min-width: 0; margin: 0; color: var(--st-text-2); }
+  .tabbar p b { font-weight: 500; color: var(--st-text); }
+  .tabbar .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--st-line-strong); }
+  .tabbar .dot.ok { background: var(--st-success); }
+  .tabbar .dot.live { background: var(--st-live); }
+  .tabbar .btn { height: 24px; padding: 0 6px; gap: 4px; font-size: var(--st-fs-11); }
+  .tabbar .btn .icon { width: 14px; height: 14px; }
+  .acts-row { display: flex; gap: var(--st-s2); margin-top: var(--st-s2); }
+  .acts-row .btn { flex: 1; }
+  .form { display: grid; gap: var(--st-s3); padding: var(--st-s3) var(--st-s4) var(--st-s4); }
+  .form .two { display: grid; grid-template-columns: 1fr; gap: var(--st-s3); }
+  .foot { display: flex; justify-content: space-between; margin-top: var(--st-s3); font-size: var(--st-fs-12); }
+  .stack { display: grid; gap: var(--st-s2); margin-top: var(--st-s3); }
+  .notice-more { margin-top: 6px; display: grid; gap: 2px; font-size: var(--st-fs-11); }
+  .err-msg { font-size: var(--st-fs-11); color: var(--st-danger-ink); }
+  /* 角色欄位（任務 16）：可輸入的下拉選單＋記住的角色標籤（最多 3 個＋N）＋說明 */
+  .role-field { display: grid; gap: 6px; }
+  .role-field > label { font-size: var(--st-fs-12); color: var(--st-text-2); font-weight: 500; }
+  .role-field > label i { font-style: normal; font-weight: 400; color: var(--st-text-3); }
+  .role-field > small { font-size: var(--st-fs-11); color: var(--st-text-3); }
+  .combo { position: relative; }
+  .combo .input { width: 100%; padding-right: 36px; }
+  .combo > .chev { position: absolute; right: 10px; top: 10px; width: 16px; height: 16px; color: var(--st-text-3); }
+  .combo-pop { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 2; background: var(--st-paper); border: 1px solid var(--st-line); border-radius: var(--st-r-control); box-shadow: var(--st-shadow-pop); padding: 4px; }
+  .combo-pop p { margin: 0; padding: 6px 8px; font-size: var(--st-fs-12); line-height: 1.6; color: var(--st-text-3); }
+  .combo-pop ul { list-style: none; margin: 0; padding: 0; }
+  .combo-pop li { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 4px; font-size: var(--st-fs-13); }
+  .combo-pop li[aria-selected="true"] { background: var(--st-navy-soft); color: var(--st-navy); }
+  .combo-pop li.new { border-top: 1px solid var(--st-line); color: var(--st-text-2); }
+  .role-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .role-tag { display: inline-flex; align-items: center; height: 24px; border-radius: var(--st-r-chip); background: var(--st-paper-sunken); box-shadow: inset 0 0 0 1px var(--st-line); font-size: var(--st-fs-11); color: var(--st-text-2); }
+  .role-tag > span { padding: 0 2px 0 7px; }
+  .role-tag > button { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 0; background: none; color: var(--st-text-3); padding: 0; cursor: pointer; }
+  .role-tag > button .icon { width: 12px; height: 12px; }
+  .role-more { border: 0; background: none; height: 24px; padding: 0 6px; font-size: var(--st-fs-11); font-weight: 500; color: var(--st-link); cursor: pointer; }
+  /* 開始按鈕：名稱沒填時 aria-disabled（灰色、仍可聚焦），下方 aria-live 說明 */
+  .start { display: grid; gap: 6px; }
+  .start .btn[aria-disabled="true"] { background: var(--st-line); border-color: var(--st-line-strong); color: var(--st-text-3); cursor: not-allowed; }
+  .start p { margin: 0; text-align: center; font-size: var(--st-fs-11); color: var(--st-text-3); }
+  .input.flash { border-color: var(--st-danger); box-shadow: 0 0 0 3px var(--st-danger-soft); }
+</style>
+</head>
+<body>
+<main class="board">
+
+  <!-- ===== 1. 待命 ===== -->
+  <section class="col">
+    <p class="cap"><b>待命</b>還沒開始錄製（名稱空白，開始按鈕停用），含匯入結果與容量提醒</p>
+    <div class="panel">
+      <div class="tabbar"><p><span class="dot ok" aria-hidden="true"></span>目前分頁 <b>hr-staging.example.com</b></p><button class="btn btn-ghost"><i data-lucide="list" class="icon"></i>全部錄製</button></div>
+
+      <div class="bib">
+        <div class="bib-band"><span>新的一段</span><span class="bib-no"><small>NO.</small>0043</span></div>
+        <form class="form" onsubmit="return false" aria-label="開始新的錄製">
+          <label class="field"><span>操作情境名稱</span>
+            <input class="input" placeholder="員工申請請假後主管核准">
+          </label>
+          <div class="role-field">
+            <label for="role-a">角色<i>（選填）</i></label>
+            <div class="combo"><input id="role-a" class="input" role="combobox" aria-expanded="false" aria-controls="role-a-list" aria-autocomplete="list" placeholder="例如：員工、主管、人資"><i data-lucide="chevron-down" class="chev"></i></div>
+            <div class="role-tags" role="group" aria-label="記住的角色">
+              <span class="role-tag"><span>員工</span><button aria-label="刪除記住的角色「員工」"><i data-lucide="x" class="icon"></i></button></span>
+              <span class="role-tag"><span>主管</span><button aria-label="刪除記住的角色「主管」"><i data-lucide="x" class="icon"></i></button></span>
+              <span class="role-tag"><span>人資</span><button aria-label="刪除記住的角色「人資」"><i data-lucide="x" class="icon"></i></button></span>
+              <button class="role-more" aria-expanded="false" aria-label="還有 2 個角色，展開全部">+2</button>
+            </div>
+            <small>錄到的每一頁都會標上這個角色。網頁自己送出角色時，以網頁的為準。</small>
+          </div>
+          <label class="field"><span>專案</span>
+            <input class="input" value="人資系統">
+            <small>預設是網域，在 hr-staging.example.com 錄製時會自動帶入。</small>
+          </label>
+          <label class="check"><input type="checkbox" checked><span><b>遮罩所有輸入</b><small>密碼一律遮罩。在測試站錄假資料時可以取消。</small></span></label>
+          <div class="start">
+            <button class="btn btn-primary btn-lg" type="submit" aria-disabled="true" aria-describedby="hint-a"><i data-lucide="circle-dot" class="icon"></i>開始錄製</button>
+            <p id="hint-a" aria-live="polite">先輸入操作情境名稱，才能開始錄製。</p>
+          </div>
+        </form>
+      </div>
+
+      <div class="stack">
+        <div class="notice notice-warn"><i data-lucide="hard-drive" class="icon"></i><span>錄製總容量超過 <b class="num">100 MB</b>。建議先匯出，再刪除不需要的錄製。 <a class="link" href="#">知道了</a></span></div>
+      </div>
+
+      <div class="sec-h"><h2>最近的錄製<span class="meta num">12 段 · 104.2 MB</span></h2></div>
+      <ul class="sheet">
+        <li class="rec"><p class="rec-name"><span>員工申請請假後主管核准</span></p><div class="rec-acts"><button class="icon-btn" aria-label="回放"><i data-lucide="play" class="icon"></i></button><button class="icon-btn" aria-label="下載"><i data-lucide="download" class="icon"></i></button><button class="icon-btn danger" aria-label="刪除" data-open="del"><i data-lucide="trash-2" class="icon"></i></button></div><p class="rec-meta num">今天 16:40 · 2 分 31 秒</p></li>
+        <li class="rec"><p class="rec-name"><span>新進員工建檔</span></p><div class="rec-acts"><button class="icon-btn" aria-label="回放"><i data-lucide="play" class="icon"></i></button><button class="icon-btn" aria-label="下載"><i data-lucide="download" class="icon"></i></button><button class="icon-btn danger" aria-label="刪除" data-open="del"><i data-lucide="trash-2" class="icon"></i></button></div><p class="rec-meta num">11/29 16:40 · 4 分 12 秒</p></li>
+        <li class="rec"><p class="rec-name"><span>薪資試算</span><span class="chip chip-import">匯入</span></p><div class="rec-acts"><button class="icon-btn" aria-label="回放"><i data-lucide="play" class="icon"></i></button><button class="icon-btn" aria-label="下載"><i data-lucide="download" class="icon"></i></button><button class="icon-btn danger" aria-label="刪除" data-open="del"><i data-lucide="trash-2" class="icon"></i></button></div><p class="rec-meta num">11/28 10:05 · 1 分 48 秒</p></li>
+      </ul>
+      <div class="foot"><a class="link" href="recordings.html">管理全部錄製（12）<i data-lucide="arrow-right" class="icon icon-sm"></i></a><a class="link" href="#"><i data-lucide="package" class="icon icon-sm"></i>全部匯出</a></div>
+
+      <div class="sec-h"><h2>匯入</h2></div>
+      <label class="drop"><i data-lucide="file-up" class="icon"></i><span><b>拖曳 JSON 或 zip 檔到這裡</b><small>也可以點這裡選擇檔案，一次可以選多個。</small></span></label>
+      <div class="stack">
+        <div class="notice notice-warn"><i data-lucide="triangle-alert" class="icon"></i>
+          <span>已加入 <b class="num">3</b> 段，<b class="num">1</b> 個錯誤，<b class="num">1</b> 段版本不同。<a class="link" href="#">收起</a>
+            <span class="notice-more">
+              <span>錯誤：notes.json：這個檔案不是 rrweb 的錄製檔。</span>
+              <span>版本不同：舊版錄製.json 使用 rrweb 2.1.0，仍已加入。</span>
+            </span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ===== 1b. 沒填名稱：按下停用的開始按鈕 ===== -->
+  <section class="col">
+    <p class="cap"><b>沒填名稱</b>點停用的按鈕或按 Enter：焦點回名稱欄位，短暫紅框</p>
+    <div class="panel">
+      <div class="tabbar"><p><span class="dot ok" aria-hidden="true"></span>目前分頁 <b>hr-staging.example.com</b></p><button class="btn btn-ghost"><i data-lucide="list" class="icon"></i>全部錄製</button></div>
+      <div class="bib">
+        <div class="bib-band"><span>新的一段</span><span class="bib-no"><small>NO.</small>0043</span></div>
+        <form class="form" onsubmit="return false" aria-label="開始新的錄製">
+          <label class="field"><span>操作情境名稱</span>
+            <input class="input flash" placeholder="員工申請請假後主管核准">
+          </label>
+          <div class="start">
+            <button class="btn btn-primary btn-lg" type="submit" aria-disabled="true" aria-describedby="hint-b"><i data-lucide="circle-dot" class="icon"></i>開始錄製</button>
+            <p id="hint-b" aria-live="polite">先輸入操作情境名稱，才能開始錄製。</p>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 1c. 角色選單 ===== -->
+  <section class="col">
+    <p class="cap"><b>角色選單</b>輸入時篩選，不在清單裡多一個新角色；第一次使用只有說明</p>
+    <div class="panel">
+      <div class="tabbar"><p><span class="dot ok" aria-hidden="true"></span>目前分頁 <b>hr-staging.example.com</b></p><button class="btn btn-ghost"><i data-lucide="list" class="icon"></i>全部錄製</button></div>
+      <div class="bib">
+        <div class="bib-band"><span>新的一段</span><span class="bib-no"><small>NO.</small>0043</span></div>
+        <form class="form" onsubmit="return false" aria-label="開始新的錄製" style="padding-bottom: 150px">
+          <label class="field"><span>操作情境名稱</span>
+            <input class="input" value="員工申請請假後主管核准">
+          </label>
+          <div class="role-field">
+            <label for="role-c">角色<i>（選填）</i></label>
+            <div class="combo">
+              <input id="role-c" class="input" role="combobox" aria-expanded="true" aria-controls="role-c-list" aria-autocomplete="list" aria-activedescendant="role-c-1" value="主">
+              <i data-lucide="chevron-up" class="chev"></i>
+              <div class="combo-pop">
+                <ul id="role-c-list" role="listbox" aria-label="記住的角色">
+                  <li role="option" aria-selected="false">主管</li>
+                  <li id="role-c-1" role="option" aria-selected="true">主辦會計</li>
+                  <li class="new" role="option" aria-selected="false"><i data-lucide="plus" class="icon icon-sm"></i>使用「主」（新角色）</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+      <p class="cap" style="margin-top: 16px"><b>第一次使用</b>還沒有記住的角色</p>
+      <div class="bib">
+        <form class="form" onsubmit="return false" aria-label="開始新的錄製" style="padding-bottom: 96px">
+          <div class="role-field">
+            <label for="role-d">角色<i>（選填）</i></label>
+            <div class="combo">
+              <input id="role-d" class="input" role="combobox" aria-expanded="true" aria-controls="role-d-list" aria-autocomplete="list" placeholder="例如：員工、主管、人資">
+              <i data-lucide="chevron-up" class="chev"></i>
+              <div class="combo-pop"><p>還沒有記住的角色。直接輸入，開始錄製後就會記住，下次可以從這裡選。</p><ul id="role-d-list" role="listbox" aria-label="記住的角色" hidden></ul></div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 2. 錄製中：列表 ===== -->
+  <section class="col">
+    <p class="cap"><b>錄製中</b>計時點以列表顯示</p>
+    <div class="panel" data-view="list">
+      <div class="tabbar"><p><span class="dot live" aria-hidden="true"></span>正在錄製 <b>hr-staging.example.com</b></p><button class="btn btn-ghost"><i data-lucide="list" class="icon"></i>全部錄製</button></div>
+      <div class="bib">
+        <div class="bib-band"><span>人資系統</span><span class="bib-no"><small>NO.</small>0043</span></div>
+        <div class="bib-body">
+                    <p class="bib-name">員工申請請假後主管核准</p>
+          <div class="bib-chips"><span class="chip"><i data-lucide="eye-off" class="icon icon-sm"></i>遮罩所有輸入</span><span class="chip">只錄這個分頁</span></div>
+        </div>
+      </div>
+      <div class="clock" style="margin-top:var(--st-s2)" role="status" aria-label="錄製中，已錄 2 分 13 秒">
+        <div><span class="live"><span class="live-dot"></span>錄製中</span><p class="clock-last">最後一筆：點擊「送出申請」</p></div>
+        <span class="clock-time num">02:13</span>
+      </div>
+      <div class="acts-row">
+        <button class="btn btn-primary btn-lg"><i data-lucide="square" class="icon"></i>停止並存檔</button>
+        <button class="btn btn-lg"><i data-lucide="play" class="icon"></i>回放目前</button>
+      </div>
+
+      <div class="sec-h"><h2>計時點<span class="meta num">7 個 · 3 頁</span></h2>
+        <span class="seg" role="group" aria-label="計時點顯示方式"><button data-v="list" aria-pressed="true"><i data-lucide="list" class="icon icon-sm"></i>列表</button><button data-v="route" aria-pressed="false"><i data-lucide="route" class="icon icon-sm"></i>路線</button></span>
+      </div>
+      <ol class="sheet view-list">
+        <li class="split"><span class="at num">00:00</span><i class="mark mark-1"></i><span class="lab">開始錄製<small>請假申請</small></span><span class="gap num">—</span></li>
+        <li class="split"><span class="at num">00:21</span><i class="mark mark-2"></i><span class="lab">切換角色：員工 → 主管</span><span class="gap num">+0:21</span></li>
+        <li class="split"><span class="at num">00:48</span><i class="mark mark-1"></i><span class="lab">頁面：待簽核清單<small>/approvals</small></span><span class="gap num">+0:27</span></li>
+        <li class="split"><span class="at num">01:30</span><i class="mark mark-3"></i><span class="lab">動作：核准申請</span><span class="gap num">+0:42</span></li>
+        <li class="split"><span class="at num">01:52</span><i class="mark mark-2"></i><span class="lab">情境：假期餘額不足</span><span class="gap num">+0:22</span></li>
+        <li class="split"><span class="at num">02:03</span><i class="mark mark-3"></i><span class="lab">重設資料</span><span class="gap num">+0:11</span></li>
+        <li class="split is-now"><span class="at num">02:09</span><i class="mark mark-1"></i><span class="lab">頁面：申請紀錄<small>/leave/history</small></span><span class="gap num">+0:06</span></li>
+      </ol>
+      <ol class="sheet view-route route is-live">
+        <li class="stn"><p class="stn-name">請假申請</p><p class="stn-path">/leave/new</p><span class="stn-time num">00:00</span><ul class="stn-ev"><li>切換角色：員工 → 主管<span class="num">00:21</span></li></ul></li>
+        <li class="stn"><p class="stn-name">待簽核清單</p><p class="stn-path">/approvals</p><span class="stn-time num">00:48</span><ul class="stn-ev"><li class="lv3">動作：核准申請<span class="num">01:30</span></li><li>情境：假期餘額不足<span class="num">01:52</span></li><li class="lv3">重設資料<span class="num">02:03</span></li></ul></li>
+        <li class="stn is-now"><p class="stn-name">申請紀錄</p><p class="stn-path">/leave/history</p><span class="stn-time num">02:09</span></li>
+      </ol>
+      <p class="foot" style="color:var(--st-text-3);font-size:var(--st-fs-11)">點計時點會開啟回放，並跳到那個時間。</p>
+    </div>
+  </section>
+
+  <!-- ===== 3. 錄製中：路線 ===== -->
+  <section class="col">
+    <p class="cap"><b>錄製中</b>計時點以路線顯示，換網域時路線不中斷</p>
+    <div class="panel" data-view="route">
+      <div class="tabbar"><p><span class="dot live" aria-hidden="true"></span>正在錄製 <b>sso.example.com</b></p><button class="btn btn-ghost"><i data-lucide="list" class="icon"></i>全部錄製</button></div>
+      <div class="bib">
+        <div class="bib-band"><span>人資系統</span><span class="bib-no"><small>NO.</small>0044</span></div>
+        <div class="bib-body">
+                    <p class="bib-name">登入後到年度考核填寫自評</p>
+          <div class="bib-chips"><span class="chip"><i data-lucide="eye" class="icon icon-sm"></i>不遮罩輸入（密碼除外）</span><span class="chip">只錄這個分頁</span></div>
+        </div>
+      </div>
+      <div class="clock" style="margin-top:var(--st-s2)" role="status" aria-label="錄製中，已錄 5 分 47 秒">
+        <div><span class="live"><span class="live-dot"></span>錄製中</span><p class="clock-last">最後一筆：輸入「自評內容」</p></div>
+        <span class="clock-time num">05:47</span>
+      </div>
+      <div class="acts-row">
+        <button class="btn btn-primary btn-lg"><i data-lucide="square" class="icon"></i>停止並存檔</button>
+        <button class="btn btn-lg"><i data-lucide="play" class="icon"></i>回放目前</button>
+      </div>
+
+      <div class="sec-h"><h2>計時點<span class="meta num">9 個 · 4 頁 · 2 個網域</span></h2>
+        <span class="seg" role="group" aria-label="計時點顯示方式"><button data-v="list" aria-pressed="false"><i data-lucide="list" class="icon icon-sm"></i>列表</button><button data-v="route" aria-pressed="true"><i data-lucide="route" class="icon icon-sm"></i>路線</button></span>
+      </div>
+      <ol class="sheet view-list">
+        <li class="split"><span class="at num">00:00</span><i class="mark mark-1"></i><span class="lab">開始錄製<small>首頁</small></span><span class="gap num">—</span></li>
+        <li class="split"><span class="at num">00:12</span><i class="mark mark-1"></i><span class="lab">頁面：登入<small>sso.example.com</small></span><span class="gap num">+0:12</span></li>
+        <li class="split"><span class="at num">01:05</span><i class="mark mark-1"></i><span class="lab">頁面：年度考核<small>/review/2026</small></span><span class="gap num">+0:53</span></li>
+        <li class="split is-now"><span class="at num">03:40</span><i class="mark mark-1"></i><span class="lab">頁面：填寫自評<small>/review/2026/self</small></span><span class="gap num">+2:35</span></li>
+      </ol>
+      <ol class="sheet view-route route is-live">
+        <li class="stn"><p class="stn-name">首頁</p><p class="stn-path">hr-staging.example.com/</p><span class="stn-time num">00:00</span></li>
+        <li class="stn"><p class="stn-name">登入</p><p class="stn-path">sso.example.com/login</p><span class="stn-time num">00:12</span><ul class="stn-ev"><li class="lv3">動作：使用測試帳號<span class="num">00:31</span></li></ul></li>
+        <li class="stn"><p class="stn-name">年度考核</p><p class="stn-path">hr-staging.example.com/review/2026</p><span class="stn-time num">01:05</span><ul class="stn-ev"><li>切換角色：員工<span class="num">01:06</span></li><li>情境：考核期間內<span class="num">01:20</span></li></ul></li>
+        <li class="stn is-now"><p class="stn-name">填寫自評</p><p class="stn-path">hr-staging.example.com/review/2026/self</p><span class="stn-time num">03:40</span></li>
+      </ol>
+
+      <div class="sec-h"><h2>最近的錄製<span class="meta num">13 段 · 106.0 MB</span></h2></div>
+      <ul class="sheet">
+        <li class="rec"><p class="rec-name"><span>員工申請請假後主管核准</span></p><div class="rec-acts"><button class="icon-btn" aria-label="回放"><i data-lucide="play" class="icon"></i></button><button class="icon-btn" aria-label="下載"><i data-lucide="download" class="icon"></i></button><button class="icon-btn danger" aria-label="刪除" data-open="del"><i data-lucide="trash-2" class="icon"></i></button></div><p class="rec-meta num">今天 16:40 · 2 分 31 秒</p></li>
+      </ul>
+      <div class="foot"><a class="link" href="recordings.html">管理全部錄製（13）<i data-lucide="arrow-right" class="icon icon-sm"></i></a><a class="link" href="#"><i data-lucide="package" class="icon icon-sm"></i>全部匯出</a></div>
+    </div>
+  </section>
+</main>
+
+<div class="scrim" id="del" role="dialog" aria-modal="true" aria-labelledby="del-t">
+  <div class="dialog">
+    <h2 id="del-t">刪除「員工申請請假後主管核准」？</h2>
+    <p>刪除後無法復原。如果之後還需要，請先下載。</p>
+    <div class="acts"><button class="btn" data-close>取消</button><button class="btn btn-danger" data-close><i data-lucide="trash-2" class="icon"></i>刪除</button></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script>
+  lucide.createIcons();
+  document.querySelectorAll('.seg').forEach(function (seg) {
+    var panel = seg.closest('.panel');
+    seg.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        panel.dataset.view = b.dataset.v;
+        seg.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      });
+    });
+  });
+  var dlg = document.getElementById('del');
+  document.querySelectorAll('[data-open="del"]').forEach(function (b) { b.addEventListener('click', function () { dlg.classList.add('is-open'); }); });
+  dlg.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { dlg.classList.remove('is-open'); }); });
+</script>
+</body>
+</html>

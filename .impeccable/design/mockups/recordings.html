@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全部錄製｜步跡 StepTrace</title>
+<link rel="stylesheet" href="../components.css">
+<style>
+  body { min-height: 100vh; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: var(--st-s6) var(--st-s6) var(--st-s8); }
+  .head { display: flex; align-items: flex-end; gap: var(--st-s4); }
+  .head h1 { font-size: var(--st-fs-22); font-weight: 700; line-height: 1.3; }
+  .head p { color: var(--st-text-3); font-size: var(--st-fs-13); margin-top: 2px; }
+  .head .grow { flex: 1; }
+  .tools { display: flex; gap: var(--st-s2); align-items: center; margin-top: var(--st-s5); flex-wrap: wrap; }
+  .search { position: relative; width: 280px; }
+  .search .icon { position: absolute; left: 10px; top: 10px; color: var(--st-text-3); }
+  .search .input { padding-left: 34px; }
+  .select { height: var(--st-h-control-lg); padding: 0 32px 0 var(--st-s3); border: 1px solid var(--st-line-strong); border-radius: var(--st-r-control); background: var(--st-paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23556175' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center; appearance: none; }
+  .bulk { display: flex; align-items: center; gap: var(--st-s3); margin-top: var(--st-s4); padding: var(--st-s2) var(--st-s2) var(--st-s2) var(--st-s4); background: var(--st-navy-soft); border: 1px solid var(--st-navy-line); border-radius: var(--st-r-card); color: var(--st-navy); font-weight: 500; }
+  .bulk .grow { flex: 1; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: var(--st-s3); background: var(--st-paper); border: 1px solid var(--st-line); border-radius: var(--st-r-card); }
+  thead th:first-child { border-top-left-radius: var(--st-r-card); }
+  thead th:last-child { border-top-right-radius: var(--st-r-card); }
+  th { z-index: 3; }
+
+  th { position: sticky; top: 0; background: var(--st-paper-sunken); text-align: left; font-weight: 500; font-size: var(--st-fs-12); color: var(--st-text-3); padding: 0 var(--st-s3); height: 36px; border-bottom: 1px solid var(--st-line); white-space: nowrap; }
+  td { padding: 0 var(--st-s3); height: 48px; border-bottom: 1px solid var(--st-ground); vertical-align: middle; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr:hover td { background: var(--st-row-hover); }
+  tr.sel td { background: var(--st-navy-soft); }
+  td.cb, th.cb { width: 44px; padding-right: 0; }
+  td.cb input, th.cb input { width: 16px; height: 16px; accent-color: var(--st-navy); margin: 0; }
+  .nm { display: flex; align-items: center; gap: var(--st-s2); }
+  .nm .no { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 22px; padding: 0 6px; border-radius: var(--st-r-chip); background: var(--st-navy); color: #fff; font-family: var(--st-font-num); font-weight: 700; font-size: 14px; letter-spacing: 0.04em; }
+  .nm .no.none { background: var(--st-ground); color: var(--st-text-3); font-weight: 400; }
+  .len { font-family: var(--st-font-num); font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .strip { position: relative; display: block; width: 140px; height: 14px; }
+  .strip::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 2px; border-radius: 1px; background: var(--st-line); }
+  .strip .mark { position: absolute; top: 7px; transform: translate(-50%, -50%); }
+  .strip.is-live::before { background: linear-gradient(90deg, var(--st-line) 85%, var(--st-live) 0); }
+  .nm b { font-weight: 500; }
+  .unk { color: var(--st-text-3); }
+  .acts { white-space: nowrap; text-align: right; width: 84px; }
+  .group td { position: sticky; top: 36px; z-index: 2; height: 34px; background: var(--st-ground); font-size: var(--st-fs-12); color: var(--st-text-2); border-bottom: 1px solid var(--st-line); }
+  .group b { font-weight: 700; color: var(--st-text); margin-right: var(--st-s2); }
+  .live-row td { background: var(--st-live-soft); }
+  .live-row .live { font-size: var(--st-fs-12); color: var(--st-live-ink); }
+  .live-row .live-dot { background: var(--st-live); }
+  .src { display: inline-flex; align-items: center; gap: 6px; font-size: var(--st-fs-12); color: var(--st-text-2); }
+  .empty { padding: var(--st-s8) var(--st-s4); text-align: center; color: var(--st-text-2); }
+  .empty b { display: block; font-size: var(--st-fs-15); color: var(--st-text); margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="head">
+    <div class="grow">
+      <h1>全部錄製</h1>
+      <p class="num">24 段 · 186.4 MB · 本機 19 段、匯入 5 段</p>
+    </div>
+    <button class="btn btn-lg"><i data-lucide="file-up" class="icon"></i>匯入錄製檔</button>
+    <button class="btn btn-lg"><i data-lucide="package" class="icon"></i>全部匯出</button>
+  </header>
+
+  <div class="notice notice-warn" style="margin-top:var(--st-s4)"><i data-lucide="hard-drive" class="icon"></i><span>錄製總容量超過 <b class="num">100 MB</b>。建議先匯出，再刪除不需要的錄製。 <a class="link" href="#">知道了</a></span></div>
+
+  <div class="tools" role="search">
+    <label class="search"><i data-lucide="search" class="icon"></i><input class="input" placeholder="搜尋操作情境" aria-label="搜尋操作情境"></label>
+    <select class="select" aria-label="功能"><option>功能：全部</option><option>leave</option><option>review</option><option>hr-staging.example.com</option><option>未記錄</option></select>
+    <select class="select" aria-label="角色"><option>角色：全部</option><option>員工</option><option>主管</option><option>未記錄</option></select>
+    <select class="select" aria-label="來源"><option>來源：全部</option><option>本機</option><option>匯入</option></select>
+  </div>
+
+  <div class="bulk" role="region" aria-label="已選取的錄製">
+    <i data-lucide="square-check" class="icon"></i><span class="grow">已選 <span class="num">3</span> 段（只選目前篩選出來的錄製）</span>
+    <button class="btn"><i data-lucide="package" class="icon"></i>匯出所選（zip）</button>
+    <button class="btn btn-danger" data-open="del"><i data-lucide="trash-2" class="icon"></i>刪除所選</button>
+  </div>
+
+  <table>
+    <thead><tr><th class="cb"><input type="checkbox" aria-label="全選目前篩選出來的錄製"></th><th>操作情境</th><th>計時點</th><th>來源</th><th>功能</th><th>角色</th><th>時間</th><th>長度</th><th class="acts"></th></tr></thead>
+    <tbody>
+      <tr class="live-row"><td class="cb"></td><td><span class="nm"><span class="no">0044</span><b>登入後到年度考核填寫自評</b></span></td><td><span class="strip is-live" aria-hidden="true"><i class="mark mark-1" style="left:0%"></i><i class="mark mark-1" style="left:12%"></i><i class="mark mark-2" style="left:22%"></i><i class="mark mark-2" style="left:30%"></i><i class="mark mark-1" style="left:58%"></i><i class="mark mark-3" style="left:70%"></i></span></td><td><span class="live"><span class="live-dot"></span>錄製中</span></td><td>review</td><td>員工</td><td class="num">今天 16:52</td><td class="len">5 分 47 秒</td><td class="acts"><button class="icon-btn" aria-label="回放目前錄到的內容"><i data-lucide="play" class="icon"></i></button></td></tr>
+
+      <tr class="group"><td colspan="9"><b>今天</b><span class="num">11/30 · 3 段 · 09:12 – 16:40</span></td></tr>
+      <tr class="sel"><td class="cb"><input type="checkbox" checked aria-label="選取"></td><td><span class="nm"><span class="no">0043</span><b>員工申請請假後主管核准</b></span></td><td><span class="strip" aria-hidden="true"><i class="mark mark-1" style="left:0%"></i><i class="mark mark-2" style="left:14%"></i><i class="mark mark-1" style="left:32%"></i><i class="mark mark-2" style="left:52%"></i><i class="mark mark-3" style="left:62%"></i><i class="mark mark-3" style="left:76%"></i><i class="mark mark-1" style="left:90%"></i></span></td><td><span class="src"><i data-lucide="laptop" class="icon icon-sm"></i>本機</span></td><td>leave</td><td>員工、主管</td><td class="num">16:40</td><td class="len">2 分 31 秒</td><td class="acts"><button class="icon-btn" aria-label="回放"><i data-lucide="play" class="icon"></i></button><button class="icon-btn" aria-label="下載"><i data-lucide="download" class="icon"></i></button></td></tr>
+      <tr class="sel"><td class="cb"><input type="checkbox" checked aria-label="選取"></td><td><span class="nm"><span class="no">0042</span><b>主管退回請假申請</b></span></td><td><span class="strip" aria-hidden="true"><i class="mark mark-1" style="left:0%"></i><i class="mark mark-1" style="left:40%"></i><i class="mark mark-3" style="left:72%"></i></span></td><td><span class="src"><i data-lucide="laptop" class="icon icon-sm"></i>本機</span></td><td>leave</td><td>主管</td><td class="num">11:18</td><td class="len">1 分 05 秒</td><td class="acts"><button class="icon-btn" aria-label="回放"><i data-lucide="play" class="icon"></i></button><button class="icon-btn" aria-label="下載"><i data-lucide="download" class="icon"></i></button></td></tr>
+      <tr><td class="cb"><input type="checkbox" aria-label="選取"></td><td><span class="nm"><span class="no">0041</span><b>首頁公告瀏覽</b></span></td><td><span class="strip" aria-hidden="true"><i class="mark mark-1" style="left:0%"></i></span></td><td><span class="src"><i data-lucide="laptop" class="icon icon-sm"></i>本機</span></td><td>hr-staging.example.com</td><td class="unk">未記錄</td><td class="num">09:12</td><td class="len">38 秒</td><td class="acts"><button class="icon-btn" aria-label="回放"><i data-lucide="play" class="icon"></i></button><button class="icon-btn" aria-label="下載"><i data-lucide="download" class="icon"></i></button></td></tr>
+
+      <tr class="group" id="g1129"><td colspan="9"><b>11/29</b><span class="num">週六 · 2 段 · 14:02 – 16:40</span></td></tr>
+      <tr class="sel"><td class="cb"><input type="checkbox" checked aria-label="選取"></td><td><span class="nm"><span class="no">0040</span><b>新進員工建檔</b></span></td><td><span class="strip" aria-hidden="true"><i class="mark mark-1" style="left:0%"></i><i class="mark mark-1" style="left:14%"></i><i class="mark mark-2" style="left:26%"></i><i class="mark mark-3" style="left:42%"></i><i class="mark mark-1" style="left:56%"></i><i class="mark mark-3" style="left:70%"></i><i class="mark mark-1" style="left:90%"></i></span></td><td><span class="src"><i data-lucide="laptop" class="icon icon-sm"></i>本機</span></td><td>onboarding</td><td>人資</td><td class="num">16:40</td><td class="len">4 分 12 秒</td><td class="acts"><button class="icon-btn" aria-label="回放"><i data-lucide="play" class="icon"></i></button><button class="icon-btn" aria-label="下載"><i data-lucide="download" class="icon"></i></button></td></tr>
+      <tr><td class="cb"><input type="checkbox" aria-label="選取"></td><td><span class="nm"><span class="no none">—</span><b>薪資試算</b><span class="chip chip-import">匯入</span></span></td><td><span class="strip" aria-hidden="true"><i class="mark mark-1" style="left:0%"></i><i class="mark mark-3" style="left:35%"></i><i class="mark mark-3" style="left:60%"></i></span></td><td><span class="src"><i data-lucide="file-down" class="icon icon-sm"></i>匯入</span></td><td>payroll</td><td>人資</td><td class="num">14:02</td><td class="len">1 分 48 秒</td><td class="acts"><button class="icon-btn" aria-label="回放"><i data-lucide="play" class="icon"></i></button><button class="icon-btn" aria-label="下載"><i data-lucide="download" class="icon"></i></button></td></tr>
+
+      <tr class="group"><td colspan="9"><b>11/25</b><span class="num">週二 · 1 段</span></td></tr>
+      <tr><td class="cb"><input type="checkbox" aria-label="選取"></td><td><span class="nm"><span class="no none">—</span><b>舊版錄製</b><span class="chip chip-import">匯入</span><span class="chip chip-warn">rrweb 2.1.0</span></span></td><td><span class="strip" aria-hidden="true"><i class="mark mark-1" style="left:0%"></i><i class="mark mark-1" style="left:22%"></i><i class="mark mark-1" style="left:48%"></i><i class="mark mark-1" style="left:80%"></i></span></td><td><span class="src"><i data-lucide="file-down" class="icon icon-sm"></i>匯入</span></td><td class="unk">未記錄</td><td class="unk">未記錄</td><td class="num">10:30</td><td class="len">3 分 20 秒</td><td class="acts"><button class="icon-btn" aria-label="回放"><i data-lucide="play" class="icon"></i></button><button class="icon-btn" aria-label="下載"><i data-lucide="download" class="icon"></i></button></td></tr>
+    </tbody>
+  </table>
+</main>
+
+<div class="scrim" id="del" role="dialog" aria-modal="true" aria-labelledby="del-t">
+  <div class="dialog">
+    <h2 id="del-t">刪除所選的 3 段錄製？</h2>
+    <p>「員工申請請假後主管核准」「主管退回請假申請」「新進員工建檔」會被刪除，<b>刪除後無法復原</b>。如果之後還需要，請先匯出。</p>
+    <div class="acts"><button class="btn" data-close>取消</button><button class="btn" data-close><i data-lucide="package" class="icon"></i>先匯出</button><button class="btn btn-danger" data-close><i data-lucide="trash-2" class="icon"></i>刪除 3 段</button></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script>
+  lucide.createIcons();
+  var dlg = document.getElementById('del');
+  document.querySelectorAll('[data-open="del"]').forEach(function (b) { b.addEventListener('click', function () { dlg.classList.add('is-open'); }); });
+  dlg.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', function () { dlg.classList.remove('is-open'); }); });
+</script>
+</body>
+</html>

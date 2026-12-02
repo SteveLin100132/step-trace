@@ -1,0 +1,766 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T08:34:14.133559+00:00",
+  "title": "Design System: 步跡 StepTrace",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "冷灰藍底",
+        "canonical": "#eef1f6",
+        "tonalRamp": [
+          "#47484a",
+          "#77787b",
+          "#a7a9ac",
+          "#d6d9dd",
+          "#f2f4f8",
+          "#f6f8fa",
+          "#fbfcfd",
+          "#fefefe"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "紙白",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#4d4d4d",
+          "#808080",
+          "#b2b2b2",
+          "#e6e6e6",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff"
+        ]
+      },
+      "paper-sunken": {
+        "role": "neutral",
+        "displayName": "下沉紙",
+        "canonical": "#f6f8fb",
+        "tonalRamp": [
+          "#4a4a4b",
+          "#7b7c7e",
+          "#acaeb0",
+          "#dddfe2",
+          "#f8fafc",
+          "#fafcfd",
+          "#fdfdfe",
+          "#fefeff"
+        ]
+      },
+      "board": {
+        "role": "neutral",
+        "displayName": "計時板墨色",
+        "canonical": "#161c28",
+        "tonalRamp": [
+          "#07080c",
+          "#0b0e14",
+          "#0f141c",
+          "#141924",
+          "#50555e",
+          "#8a8e94",
+          "#c5c6c9",
+          "#ecedee"
+        ]
+      },
+      "board-2": {
+        "role": "neutral",
+        "displayName": "板上次層",
+        "canonical": "#262e3d",
+        "tonalRamp": [
+          "#0b0e12",
+          "#13171e",
+          "#1b202b",
+          "#222937",
+          "#5c626e",
+          "#92969e",
+          "#c9cbce",
+          "#eeeeef"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "主文字",
+        "canonical": "#161c28",
+        "tonalRamp": [
+          "#07080c",
+          "#0b0e14",
+          "#0f141c",
+          "#141924",
+          "#50555e",
+          "#8a8e94",
+          "#c5c6c9",
+          "#ecedee"
+        ]
+      },
+      "text-2": {
+        "role": "neutral",
+        "displayName": "內文",
+        "canonical": "#3a4456",
+        "tonalRamp": [
+          "#11141a",
+          "#1d222b",
+          "#29303c",
+          "#343d4d",
+          "#6b7380",
+          "#9ca2aa",
+          "#ced0d5",
+          "#eff0f1"
+        ]
+      },
+      "text-3": {
+        "role": "neutral",
+        "displayName": "說明與時間",
+        "canonical": "#556175",
+        "tonalRamp": [
+          "#1a1d23",
+          "#2a303a",
+          "#3b4452",
+          "#4c5769",
+          "#808898",
+          "#aab0ba",
+          "#d4d8dc",
+          "#f1f2f4"
+        ]
+      },
+      "text-on-board": {
+        "role": "neutral",
+        "displayName": "板上文字",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#4d4d4d",
+          "#808080",
+          "#b2b2b2",
+          "#e6e6e6",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff"
+        ]
+      },
+      "text-on-board-2": {
+        "role": "neutral",
+        "displayName": "板上次要文字",
+        "canonical": "#aab5c6",
+        "tonalRamp": [
+          "#33363b",
+          "#555a63",
+          "#777f8b",
+          "#99a3b2",
+          "#bfc8d4",
+          "#d4dae2",
+          "#eaecf1",
+          "#f8f9fa"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "細線",
+        "canonical": "#e1e6ee",
+        "tonalRamp": [
+          "#444547",
+          "#707377",
+          "#9ea1a7",
+          "#cacfd6",
+          "#e8ecf2",
+          "#f0f2f6",
+          "#f8f9fb",
+          "#fdfdfe"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "控制項邊框",
+        "canonical": "#cbd3df",
+        "tonalRamp": [
+          "#3d3f43",
+          "#666a70",
+          "#8e949c",
+          "#b7bec9",
+          "#d8dee7",
+          "#e5e9ef",
+          "#f2f4f7",
+          "#fbfbfc"
+        ]
+      },
+      "navy": {
+        "role": "primary",
+        "displayName": "TrendLink 海軍藍",
+        "canonical": "#1b4f9c",
+        "tonalRamp": [
+          "#112f5d",
+          "#163f7d",
+          "#1b4f9c",
+          "#1f5aa6",
+          "#348bc9",
+          "#4d84cb",
+          "#c6d7ee",
+          "#eef4fb"
+        ]
+      },
+      "navy-hover": {
+        "role": "primary",
+        "displayName": "海軍藍 hover",
+        "canonical": "#163f7d",
+        "tonalRamp": [
+          "#071326",
+          "#0b203e",
+          "#0f2c58",
+          "#143970",
+          "#506f9e",
+          "#8a9fbe",
+          "#c5cfde",
+          "#ecf0f5"
+        ]
+      },
+      "navy-press": {
+        "role": "primary",
+        "displayName": "海軍藍按下",
+        "canonical": "#112f5d",
+        "tonalRamp": [
+          "#050e1c",
+          "#08182e",
+          "#0c2141",
+          "#0f2a54",
+          "#4c6386",
+          "#8897ae",
+          "#c4cbd6",
+          "#eceef2"
+        ]
+      },
+      "navy-soft": {
+        "role": "primary",
+        "displayName": "海軍淺底",
+        "canonical": "#eef4fb",
+        "tonalRamp": [
+          "#47494b",
+          "#777a7e",
+          "#a7abb0",
+          "#d6dce2",
+          "#f2f7fc",
+          "#f6fafd",
+          "#fbfcfe",
+          "#fefeff"
+        ]
+      },
+      "navy-mid": {
+        "role": "primary",
+        "displayName": "海軍中調",
+        "canonical": "#4d84cb",
+        "tonalRamp": [
+          "#17283d",
+          "#264266",
+          "#365c8e",
+          "#4577b7",
+          "#7aa3d8",
+          "#a6c2e5",
+          "#d2e0f2",
+          "#f1f5fb"
+        ]
+      },
+      "link": {
+        "role": "primary",
+        "displayName": "連結藍",
+        "canonical": "#1f5aa6",
+        "tonalRamp": [
+          "#091b32",
+          "#102d53",
+          "#163f74",
+          "#1c5195",
+          "#5783bc",
+          "#8facd2",
+          "#c7d6e9",
+          "#edf2f8"
+        ]
+      },
+      "focus": {
+        "role": "primary",
+        "displayName": "聚焦藍",
+        "canonical": "#348bc9",
+        "tonalRamp": [
+          "#102a3c",
+          "#1a4664",
+          "#24618d",
+          "#2f7db5",
+          "#67a8d6",
+          "#9ac5e4",
+          "#cce2f2",
+          "#eff6fb"
+        ]
+      },
+      "live": {
+        "role": "secondary",
+        "displayName": "錄製金橘",
+        "canonical": "#ed9b26",
+        "tonalRamp": [
+          "#5a2c0b",
+          "#8f4712",
+          "#b86a1a",
+          "#ed9b26",
+          "#f3b860",
+          "#f7d39c",
+          "#fbe7c6",
+          "#fdf4e6"
+        ]
+      },
+      "live-soft": {
+        "role": "secondary",
+        "displayName": "金橘淺底",
+        "canonical": "#fdf4e6",
+        "tonalRamp": [
+          "#4c4945",
+          "#7e7a73",
+          "#b1aba1",
+          "#e4dccf",
+          "#fef7ec",
+          "#fefaf2",
+          "#fefcf9",
+          "#fffefd"
+        ]
+      },
+      "live-ring": {
+        "role": "secondary",
+        "displayName": "金橘光圈",
+        "canonical": "#fbe7c6",
+        "tonalRamp": [
+          "#4b453b",
+          "#7e7463",
+          "#b0a28b",
+          "#e2d0b2",
+          "#fcedd4",
+          "#fdf3e2",
+          "#fef9f1",
+          "#fffdfa"
+        ]
+      },
+      "live-ink": {
+        "role": "secondary",
+        "displayName": "金橘墨字",
+        "canonical": "#8f4712",
+        "tonalRamp": [
+          "#2b1505",
+          "#482409",
+          "#64320d",
+          "#814010",
+          "#ab754d",
+          "#c7a388",
+          "#e3d1c4",
+          "#f6f0ec"
+        ]
+      },
+      "danger": {
+        "role": "semantic",
+        "displayName": "危險紅",
+        "canonical": "#c93b3b",
+        "tonalRamp": [
+          "#3c1212",
+          "#641e1e",
+          "#8d2929",
+          "#b53535",
+          "#d66c6c",
+          "#e49d9d",
+          "#f2cece",
+          "#fbefef"
+        ]
+      },
+      "danger-hover": {
+        "role": "semantic",
+        "displayName": "危險紅 hover",
+        "canonical": "#a92f2f",
+        "tonalRamp": [
+          "#330e0e",
+          "#541818",
+          "#762121",
+          "#982a2a",
+          "#be6363",
+          "#d49797",
+          "#eacbcb",
+          "#f8eeee"
+        ]
+      },
+      "danger-soft": {
+        "role": "semantic",
+        "displayName": "危險淺底",
+        "canonical": "#fbeaea",
+        "tonalRamp": [
+          "#4b4646",
+          "#7e7575",
+          "#b0a4a4",
+          "#e2d3d3",
+          "#fcefef",
+          "#fdf4f4",
+          "#fefafa",
+          "#fffdfd"
+        ]
+      },
+      "danger-ink": {
+        "role": "semantic",
+        "displayName": "危險墨字",
+        "canonical": "#8e2626",
+        "tonalRamp": [
+          "#2b0b0b",
+          "#471313",
+          "#631b1b",
+          "#802222",
+          "#aa5c5c",
+          "#c69292",
+          "#e3c9c9",
+          "#f6eeee"
+        ]
+      },
+      "success": {
+        "role": "semantic",
+        "displayName": "成功綠",
+        "canonical": "#2e9e6b",
+        "tonalRamp": [
+          "#0e2f20",
+          "#174f36",
+          "#206f4b",
+          "#298e60",
+          "#62b690",
+          "#96ceb5",
+          "#cbe7da",
+          "#eef7f3"
+        ]
+      },
+      "success-soft": {
+        "role": "semantic",
+        "displayName": "成功淺底",
+        "canonical": "#e7f6ee",
+        "tonalRamp": [
+          "#454a47",
+          "#747b77",
+          "#a2aca7",
+          "#d0ddd6",
+          "#edf8f2",
+          "#f3faf6",
+          "#f9fdfb",
+          "#fdfefe"
+        ]
+      },
+      "success-ink": {
+        "role": "semantic",
+        "displayName": "成功墨字",
+        "canonical": "#1d6b48",
+        "tonalRamp": [
+          "#092016",
+          "#0e3624",
+          "#144b32",
+          "#1a6041",
+          "#569076",
+          "#8eb5a4",
+          "#c6dad1",
+          "#edf3f0"
+        ]
+      },
+      "warning": {
+        "role": "semantic",
+        "displayName": "警告黃",
+        "canonical": "#e3a008",
+        "tonalRamp": [
+          "#443002",
+          "#725004",
+          "#9f7006",
+          "#cc9007",
+          "#eab846",
+          "#f1d084",
+          "#f8e7c1",
+          "#fdf7eb"
+        ]
+      },
+      "warning-soft": {
+        "role": "semantic",
+        "displayName": "警告淺底",
+        "canonical": "#fcf3da",
+        "tonalRamp": [
+          "#4c4941",
+          "#7e7a6d",
+          "#b0aa99",
+          "#e3dbc4",
+          "#fdf6e3",
+          "#fef9ec",
+          "#fefcf6",
+          "#fffefc"
+        ]
+      },
+      "warning-ink": {
+        "role": "semantic",
+        "displayName": "警告墨字",
+        "canonical": "#7a5600",
+        "tonalRamp": [
+          "#251a00",
+          "#3d2b00",
+          "#553c00",
+          "#6e4d00",
+          "#9b8040",
+          "#bcaa80",
+          "#ded5bf",
+          "#f4f1eb"
+        ]
+      },
+      "mark-3": {
+        "role": "neutral",
+        "displayName": "第三階事件點灰",
+        "canonical": "#8a96a8",
+        "tonalRamp": [
+          "#292d32",
+          "#454b54",
+          "#616976",
+          "#7c8797",
+          "#a7b0be",
+          "#c4cad4",
+          "#e2e5e9",
+          "#f6f7f8"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display-clock": {
+        "displayName": "大會計時",
+        "purpose": "side panel 計時板上的錄製時間，金橘。"
+      },
+      "bib-number": {
+        "displayName": "號碼布編號",
+        "purpose": "號碼布色帶上的編號；回放標籤 26px、管理頁 14px 為縮小版。"
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "管理頁標題。"
+      },
+      "title-bib": {
+        "displayName": "號碼布情境",
+        "purpose": "號碼布上的操作情境名稱。"
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "回放頁標題。"
+      },
+      "title-sm": {
+        "displayName": "Title-sm",
+        "purpose": "對話框與空狀態標題。"
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "內文、按鈕、區塊標題。"
+      },
+      "body-sm": {
+        "displayName": "Body-sm",
+        "purpose": "次要內文、提示列、表頭。"
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "標籤、說明、路徑。"
+      },
+      "number": {
+        "displayName": "Number",
+        "purpose": "清單與路線上的時間與分段。"
+      }
+    },
+    "shadows": [
+      {
+        "name": "st-shadow-pop",
+        "value": "0 8px 24px rgba(22, 28, 40, 0.14), 0 2px 6px rgba(22, 28, 40, 0.08)",
+        "purpose": "對話框、回放舞台上的提示。"
+      },
+      {
+        "name": "st-shadow-capsule",
+        "value": "0 6px 18px rgba(22, 28, 40, 0.22), 0 1px 3px rgba(22, 28, 40, 0.16)",
+        "purpose": "網頁上的浮動錄製膠囊。"
+      }
+    ],
+    "motion": [
+      {
+        "name": "st-ease",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "所有狀態轉換與錄製脈動。"
+      },
+      {
+        "name": "st-dur-fast",
+        "value": "120ms",
+        "purpose": "按鈕 hover 等小轉換。"
+      },
+      {
+        "name": "st-dur",
+        "value": "200ms",
+        "purpose": "一般轉換。"
+      },
+      {
+        "name": "st-pulse",
+        "value": "1.6s infinite",
+        "purpose": "錄製中脈動圈；prefers-reduced-motion 時關閉。"
+      }
+    ],
+    "markTiers": [
+      {
+        "tier": 1,
+        "size": "10px",
+        "color": "navy",
+        "events": "換頁、開始錄製"
+      },
+      {
+        "tier": 2,
+        "size": "7px",
+        "color": "navy-mid",
+        "events": "角色、情境"
+      },
+      {
+        "tier": 3,
+        "size": "5px",
+        "color": "mark-3",
+        "events": "動作、重設"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "side-panel",
+        "value": "320px–400px（畫面稿 360px）"
+      },
+      {
+        "name": "replay-rail",
+        "value": "340px"
+      },
+      {
+        "name": "recordings-max",
+        "value": "1240px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "預設按鈕：白底細框。",
+      "html": "<button class=\"ds-btn\">回放目前</button>",
+      "css": ".ds-btn{font-family:\"PingFang TC\",\"Microsoft JhengHei\",\"Noto Sans TC\",system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:6px;border:1px solid #cbd3df;background:#fff;color:#161c28;font-size:13px;font-weight:500;cursor:pointer;transition:background 120ms cubic-bezier(0.16,1,0.3,1),border-color 120ms cubic-bezier(0.16,1,0.3,1)}.ds-btn:hover{background:#f6f8fb;border-color:#b4bfcd}.ds-btn:focus-visible{outline:2px solid #348bc9;outline-offset:2px}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "主要動作，海軍藍，例如停止並存檔。",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\"><rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"1\"/></svg>停止並存檔</button>",
+      "css": ".ds-btn-primary{font-family:\"PingFang TC\",\"Microsoft JhengHei\",\"Noto Sans TC\",system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;border-radius:6px;border:1px solid #1b4f9c;background:#1b4f9c;color:#fff;font-size:13px;font-weight:500;cursor:pointer;transition:background 120ms cubic-bezier(0.16,1,0.3,1)}.ds-btn-primary:hover{background:#163f7d;border-color:#163f7d}.ds-btn-primary:active{background:#112f5d}.ds-btn-primary:focus-visible{outline:2px solid #348bc9;outline-offset:2px}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "只在確認刪除的對話框。",
+      "html": "<button class=\"ds-btn-danger\">刪除</button>",
+      "css": ".ds-btn-danger{font-family:\"PingFang TC\",\"Microsoft JhengHei\",\"Noto Sans TC\",system-ui,sans-serif;height:32px;padding:0 12px;border-radius:6px;border:1px solid #c93b3b;background:#c93b3b;color:#fff;font-size:13px;font-weight:500;cursor:pointer}.ds-btn-danger:hover{background:#a92f2f;border-color:#a92f2f}.ds-btn-danger:focus-visible{outline:2px solid #348bc9;outline-offset:2px}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "36px 輸入框，聚焦藍光暈。",
+      "html": "<label class=\"ds-field\"><span>操作情境</span><input class=\"ds-input\" placeholder=\"例如：員工申請請假後主管核准\"></label>",
+      "css": ".ds-field{font-family:\"PingFang TC\",\"Microsoft JhengHei\",\"Noto Sans TC\",system-ui,sans-serif;display:grid;gap:6px;width:300px}.ds-field>span{font-size:12px;color:#3a4456;font-weight:500}.ds-input{font:inherit;font-size:13px;height:36px;padding:0 12px;border:1px solid #cbd3df;border-radius:6px;background:#fff;caret-color:#1b4f9c}.ds-input::placeholder{color:#7a8597}.ds-input:focus{outline:none;border-color:#348bc9;box-shadow:0 0 0 3px rgba(52,139,201,.2)}"
+    },
+    {
+      "name": "Segmented Toggle",
+      "kind": "nav",
+      "refersTo": "seg",
+      "description": "計時點的列表／路線切換。",
+      "html": "<div class=\"ds-seg\"><button aria-pressed=\"true\">列表</button><button aria-pressed=\"false\">路線</button></div>",
+      "css": ".ds-seg{font-family:\"PingFang TC\",\"Microsoft JhengHei\",\"Noto Sans TC\",system-ui,sans-serif;display:inline-flex;padding:2px;border-radius:6px;background:#e1e6ee}.ds-seg button{font:inherit;border:0;background:transparent;height:24px;padding:0 8px;border-radius:4px;font-size:11px;color:#3a4456;cursor:pointer}.ds-seg button:hover{color:#161c28}.ds-seg button[aria-pressed=true]{background:#fff;color:#1b4f9c;font-weight:500;box-shadow:0 1px 2px rgba(22,28,40,.12)}.ds-seg button:focus-visible{outline:2px solid #348bc9;outline-offset:2px}"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "標籤：預設、匯入、警告。",
+      "html": "<span class=\"ds-chip\">輸入已遮罩</span> <span class=\"ds-chip ds-chip-import\">匯入</span> <span class=\"ds-chip ds-chip-warn\">密碼一律遮罩</span>",
+      "css": ".ds-chip{font-family:\"PingFang TC\",\"Microsoft JhengHei\",\"Noto Sans TC\",system-ui,sans-serif;display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:4px;background:#eef1f6;color:#3a4456;font-size:11px}.ds-chip-import{background:#eef4fb;color:#1b4f9c}.ds-chip-warn{background:#fcf3da;color:#7a5600}"
+    },
+    {
+      "name": "號碼布",
+      "kind": "card",
+      "refersTo": "bib-band",
+      "description": "海軍藍色帶加大編號、虛線撕線。",
+      "html": "<div class=\"ds-bib\"><div class=\"ds-bib-band\"><span>hr-staging</span><span class=\"ds-bib-no\"><small>NO.</small>0043</span></div><div class=\"ds-bib-body\"><p class=\"ds-bib-label\">操作情境</p><p class=\"ds-bib-name\">員工申請請假後主管核准</p></div></div>",
+      "css": ".ds-bib{font-family:\"PingFang TC\",\"Microsoft JhengHei\",\"Noto Sans TC\",system-ui,sans-serif;position:relative;width:336px;background:#fff;border:1px solid #e1e6ee;border-radius:8px;overflow:hidden}.ds-bib-band{position:relative;display:flex;justify-content:space-between;align-items:flex-end;background:#1b4f9c;color:#fff;padding:8px 24px 6px;font-size:12px;letter-spacing:.04em;border-bottom:2px dashed rgba(255,255,255,.35)}.ds-bib-no{font-family:\"Barlow Semi Condensed\",\"Avenir Next Condensed\",system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;font-size:30px;line-height:1;letter-spacing:.02em}.ds-bib-no small{font-size:11px;font-weight:400;letter-spacing:.08em;margin-right:4px;opacity:.8}.ds-bib-body{padding:12px 24px 20px}.ds-bib-label{margin:0;font-size:11px;color:#556175}.ds-bib-name{margin:2px 0 0;font-size:20px;font-weight:700;line-height:1.35;color:#161c28}"
+    },
+    {
+      "name": "計時板",
+      "kind": "custom",
+      "refersTo": "clock-board",
+      "description": "墨色板、錄製中脈動點、金橘大時間。",
+      "html": "<div class=\"ds-clock\"><div><span class=\"ds-live\"><span class=\"ds-live-dot\"></span>錄製中</span><p class=\"ds-last\">最後一筆：點擊「送出申請」</p></div><span class=\"ds-time\">02:13</span></div>",
+      "css": ".ds-clock{font-family:\"PingFang TC\",\"Microsoft JhengHei\",\"Noto Sans TC\",system-ui,sans-serif;width:336px;background:#161c28;color:#fff;border-radius:8px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}.ds-live{display:inline-flex;align-items:center;gap:8px;color:#ed9b26;font-size:12px;font-weight:500}.ds-live-dot{width:8px;height:8px;border-radius:50%;background:#ed9b26;position:relative}.ds-live-dot::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid #ed9b26;animation:ds-pulse 1.6s cubic-bezier(0.16,1,0.3,1) infinite}@keyframes ds-pulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.6);opacity:0}}@media (prefers-reduced-motion:reduce){.ds-live-dot::after{animation:none;opacity:0}}.ds-last{margin:4px 0 0;font-size:11px;color:#aab5c6}.ds-time{font-family:\"Barlow Semi Condensed\",\"Avenir Next Condensed\",system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:44px;font-weight:700;line-height:1;color:#ed9b26}"
+    },
+    {
+      "name": "計時點（列表）",
+      "kind": "custom",
+      "refersTo": "split",
+      "description": "時間／事件點／名稱／間隔；點大小三階固定。",
+      "html": "<ol class=\"ds-sheet\"><li class=\"ds-split\"><span class=\"ds-n\">00:00</span><i class=\"ds-m1\"></i><span>開始錄製</span><span class=\"ds-n ds-r\"></span></li><li class=\"ds-split\"><span class=\"ds-n\">00:12</span><i class=\"ds-m2\"></i><span>角色：員工</span><span class=\"ds-n ds-r\">+12</span></li><li class=\"ds-split\"><span class=\"ds-n\">00:31</span><i class=\"ds-m3\"></i><span>點擊「申請請假」</span><span class=\"ds-n ds-r\">+19</span></li><li class=\"ds-split ds-at\"><span class=\"ds-n\">00:34</span><i class=\"ds-m1\"></i><span>頁面：請假申請</span><span class=\"ds-n ds-r\">+3</span></li></ol>",
+      "css": ".ds-sheet{font-family:\"PingFang TC\",\"Microsoft JhengHei\",\"Noto Sans TC\",system-ui,sans-serif;list-style:none;margin:0;padding:0;width:336px;background:#fff;border:1px solid #e1e6ee;border-radius:8px}.ds-sheet>*+*{border-top:1px solid #eef1f6}.ds-split{display:grid;grid-template-columns:40px 14px minmax(0,1fr) 40px;align-items:center;gap:2px;padding:7px 12px;font-size:12px;cursor:pointer}.ds-split:hover{background:#f6f8fb}.ds-n{font-family:\"Barlow Semi Condensed\",\"Avenir Next Condensed\",system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:13px;color:#556175}.ds-r{text-align:right}.ds-m1,.ds-m2,.ds-m3{display:block;justify-self:center;border-radius:50%}.ds-m1{width:10px;height:10px;background:#1b4f9c}.ds-m2{width:7px;height:7px;background:#4d84cb}.ds-m3{width:5px;height:5px;background:#8a96a8}.ds-split.ds-at{background:#eef4fb}.ds-split.ds-at .ds-n:first-child{color:#1b4f9c;font-weight:700}"
+    },
+    {
+      "name": "浮動膠囊",
+      "kind": "custom",
+      "refersTo": "capsule",
+      "description": "網頁上的錄製狀態，Shadow DOM 加 rr-block。",
+      "html": "<div class=\"ds-capsule\"><span class=\"ds-cl\"><span class=\"ds-cd\"></span>錄製中</span><span class=\"ds-ct\">05:47</span><span class=\"ds-div\"></span><button aria-label=\"停止\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\"><rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"1\"/></svg></button></div>",
+      "css": ".ds-capsule{font-family:\"PingFang TC\",\"Microsoft JhengHei\",\"Noto Sans TC\",system-ui,sans-serif;display:inline-flex;align-items:center;gap:10px;height:40px;padding:0 6px 0 14px;border-radius:999px;background:#161c28;color:#fff;box-shadow:0 6px 18px rgba(22,28,40,.22),0 1px 3px rgba(22,28,40,.16);font-size:12px}.ds-cl{display:inline-flex;align-items:center;gap:8px;color:#ed9b26;font-weight:500}.ds-cd{width:8px;height:8px;border-radius:50%;background:#ed9b26}.ds-ct{font-family:\"Barlow Semi Condensed\",\"Avenir Next Condensed\",system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:18px;font-weight:700;color:#ed9b26;line-height:1}.ds-div{width:1px;height:18px;background:#3a4456}.ds-capsule button{width:28px;height:28px;border-radius:50%;border:0;background:transparent;color:#dfe5ee;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.ds-capsule button:hover{background:#262e3d;color:#fff}.ds-capsule button:focus-visible{outline:2px solid #348bc9;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "計時晶片成績單",
+    "overview": "一段錄製就是一場路跑。操作情境寫在號碼布上，大會計時板在跑，每次換頁與事件都是一個有分段時間的計時點。整個系統拒絕「大紅錄製鈕＋卡片清單」這種錄影工具的類別預設，改用路跑的實物語彙：別在身上的號碼布、墨色計時板、沿路的計時點與車站。\n\n使用情境是辦公室白天、旁邊是明亮的網頁，side panel 只有 320 到 400px 寬，而且不能搶走對網頁的注意力。所以底色是偏藍的冷灰，資訊密度高、字小但對比足，唯一會「亮起來」的東西是金橘的錄製狀態。色系沿用 TrendLink 品牌（海軍藍、金橘、冷灰、語意色），這是品牌承諾；字型、元件、圓角、版面都是步跡自己的，不沿用 TrendLink 的元件規範。\n\n目前只有淺色主題。",
+    "keyCharacteristics": [
+      "冷灰藍底上的白紙（號碼布、清單卡），配一塊墨色計時板。",
+      "海軍藍負責結構、主要動作與選取；金橘只代表「正在錄」。",
+      "中文用系統黑體（台灣標準字形，不打包字型），所有數字用打包的 Barlow Semi Condensed 等寬數字。",
+      "事件點大小分三個固定階級，side panel、回放、管理頁共用。",
+      "平面為主，陰影只給浮在網頁或畫面上的東西（對話框、提示、浮動膠囊）。"
+    ],
+    "rules": [
+      {
+        "name": "The 機場指標 Rule",
+        "section": "colors",
+        "body": "金橘 live 只代表「正在錄製」。不可用在按鈕、連結、選取或一般強調。回放時的「目前位置」用海軍淺底，不用金橘。測試：畫面上沒有任何錄製在進行時，就不該看到金橘。"
+      },
+      {
+        "name": "The 狀態不只靠顏色 Rule",
+        "section": "colors",
+        "body": "錄製中的點一定配上「錄製中」文字或跑動的時間。"
+      },
+      {
+        "name": "The 數字一律 Barlow Rule",
+        "section": "typography",
+        "body": "時間、編號、長度、分段一律用 Barlow Semi Condensed 並開啟 tabular-nums（`.num`），中文永遠不用 Barlow。"
+      },
+      {
+        "name": "The 紙放在桌上 Rule",
+        "section": "elevation",
+        "body": "號碼布、清單卡、表格是平放的紙，只有邊框沒有陰影。"
+      },
+      {
+        "name": "The 膠囊專屬 Rule",
+        "section": "shapes",
+        "body": "999px 的藥丸形只用在浮動膠囊，按鈕與標籤都不用。"
+      }
+    ],
+    "dos": [
+      "Do 把金橘 live 只留給「正在錄製」：計時、錄製點、膠囊、錄製中那一列。",
+      "Do 回放的目前位置用 navy-soft 底與海軍藍字。",
+      "Do 事件點固定用 10／7／5px 三階（換頁與開始錄製／角色與情境／動作與重設），每個畫面都一樣。",
+      "Do 所有數字用 Barlow Semi Condensed 加 tabular-nums。",
+      "Do 錄製點旁一定有「錄製中」文字或跑動的時間。",
+      "Do 實作時把 tokens 對應成 CSS 變數，再接進 Tailwind theme 與 shadcn 的變數。",
+      "Do 浮動膠囊放在 Shadow DOM 並加 rr-block。"
+    ],
+    "donts": [
+      "Don't 用金橘做按鈕、連結、選取或一般強調。",
+      "Don't 用大紅錄製鈕加一般卡片清單的錄影工具樣板。",
+      "Don't 把 999px 藥丸形用在膠囊以外的元件。",
+      "Don't 給號碼布、清單卡、表格加陰影。",
+      "Don't 沿用 TrendLink 或 wireframe Tweaks 面板的元件樣式、字型、圓角；只沿用色系。",
+      "Don't 從 Google Fonts 或任何外部來源載入字型，也不要打包中文字型；中文一律用系統字型堆疊（台灣標準字形），只打包 Barlow Semi Condensed。"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          ".impeccable/design/mockups/replay.html"
+        ],
+        "createdAt": "2026-11-30T08:27:14.889Z",
+        "reason": "Claude: .site-nav is a deliberately neutral mock of the user's recorded third-party website inside the player, not StepTrace UI"
+      }
+    ]
+  }
+}
