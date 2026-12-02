@@ -1,6 +1,7 @@
 {
   "name": "steptrace",
   "description": "StepTrace：用 rrweb 錄製網頁操作、回放與管理錄製檔",
+  "license": "MIT",
   "private": true,
   "version": "0.1.0",
   "type": "module",

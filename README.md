@@ -58,3 +58,7 @@ StepTrace 使用 `<all_urls>` host permission，因為同一段錄製要跨網�
 ## 變更紀錄
 
 見 [CHANGELOG.md](CHANGELOG.md)。
+
+## 授權
+
+[MIT](LICENSE) © 2026 SteveLin100132
