@@ -1,0 +1,12 @@
+node_modules/
+.output/
+.wxt/
+*.log
+.DS_Store
+stats.html
+
+# 本機設定
+.claude/settings.local.json
+
+# 第三方 skill（需要時重新安裝，見 CLAUDE.md）
+.claude/skills/logo-design/
