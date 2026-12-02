@@ -1,0 +1,210 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./tokens.css";
+@import "./steptrace.css";
+
+/* ------------------------------------------------------------------
+   shadcn 語意變數：全部指到 StepTrace token，不另外定顏色。
+   只有淺色主題（DESIGN.md 沒有深色模式）。
+   ------------------------------------------------------------------ */
+:root {
+  --background: var(--st-ground);
+  --foreground: var(--st-text);
+  --card: var(--st-paper);
+  --card-foreground: var(--st-text);
+  --popover: var(--st-paper);
+  --popover-foreground: var(--st-text);
+  --primary: var(--st-navy);
+  --primary-foreground: #ffffff;
+  --secondary: var(--st-paper-sunken);
+  --secondary-foreground: var(--st-text);
+  --muted: var(--st-paper-sunken);
+  --muted-foreground: var(--st-text-3);
+  --accent: var(--st-navy-soft);
+  --accent-foreground: var(--st-navy-press);
+  --destructive: var(--st-danger);
+  --destructive-foreground: #ffffff;
+  --border: var(--st-line);
+  --input: var(--st-line-strong);
+  --ring: var(--st-focus);
+  --radius: var(--st-r-control);
+}
+
+/* ------------------------------------------------------------------
+   Tailwind 主題：顏色、字型、字級、圓角、陰影、間距、動態。
+   用 inline，讓 utility 直接輸出 var(--st-*)，token 改了不用重編譯對照表。
+   ------------------------------------------------------------------ */
+@theme inline {
+  /* 間距：4 的倍數。p-1 = 4px、p-4 = 16px，也可以用 p-s4 這種 token 名。 */
+  --spacing: 4px;
+  --spacing-s1: var(--st-s1);
+  --spacing-s2: var(--st-s2);
+  --spacing-s3: var(--st-s3);
+  --spacing-s4: var(--st-s4);
+  --spacing-s5: var(--st-s5);
+  --spacing-s6: var(--st-s6);
+  --spacing-s8: var(--st-s8);
+  --spacing-control: var(--st-h-control);
+  --spacing-control-lg: var(--st-h-control-lg);
+
+  /* 字型 */
+  --font-sans: var(--st-font);
+  --font-num: var(--st-font-num);
+
+  /* 字級（px 和 token 同名） */
+  --text-11: var(--st-fs-11);
+  --text-12: var(--st-fs-12);
+  --text-13: var(--st-fs-13);
+  --text-15: var(--st-fs-15);
+  --text-18: var(--st-fs-18);
+  --text-20: var(--st-fs-20);
+  --text-22: var(--st-fs-22);
+  --text-num-13: var(--st-num-13);
+  --text-num-20: var(--st-num-20);
+  --text-num-44: var(--st-num-44);
+  --text-num-44--line-height: 1;
+
+  /* 步跡顏色 */
+  --color-ground: var(--st-ground);
+  --color-paper: var(--st-paper);
+  --color-paper-sunken: var(--st-paper-sunken);
+  --color-board: var(--st-board);
+  --color-board-2: var(--st-board-2);
+
+  --color-text: var(--st-text);
+  --color-text-2: var(--st-text-2);
+  --color-text-3: var(--st-text-3);
+  --color-text-on-board: var(--st-text-on-board);
+  --color-text-on-board-2: var(--st-text-on-board-2);
+
+  --color-line: var(--st-line);
+  --color-line-strong: var(--st-line-strong);
+
+  --color-navy: var(--st-navy);
+  --color-navy-hover: var(--st-navy-hover);
+  --color-navy-press: var(--st-navy-press);
+  --color-navy-soft: var(--st-navy-soft);
+  --color-navy-mid: var(--st-navy-mid);
+  --color-link: var(--st-link);
+  --color-focus: var(--st-focus);
+
+  --color-live: var(--st-live);
+  --color-paused: var(--st-paused);
+  --color-resume-soft: var(--st-resume-soft);
+  --color-live-soft: var(--st-live-soft);
+  --color-live-ring: var(--st-live-ring);
+  --color-live-ink: var(--st-live-ink);
+
+  --color-danger: var(--st-danger);
+  --color-danger-hover: var(--st-danger-hover);
+  --color-danger-soft: var(--st-danger-soft);
+  --color-danger-ink: var(--st-danger-ink);
+  --color-success: var(--st-success);
+  --color-success-soft: var(--st-success-soft);
+  --color-success-ink: var(--st-success-ink);
+  --color-warning: var(--st-warning);
+  --color-warning-soft: var(--st-warning-soft);
+  --color-warning-ink: var(--st-warning-ink);
+
+  /* 元件細節（任務 08） */
+  --color-line-hover: var(--st-line-hover);
+  --color-placeholder: var(--st-placeholder);
+  --color-row-hover: var(--st-row-hover);
+  --color-navy-line: var(--st-navy-line);
+  --color-ink-hover: var(--st-ink-hover);
+  --color-scrim: var(--st-scrim);
+  --color-focus-glow: var(--st-focus-glow);
+  --color-capsule-divider: var(--st-capsule-divider);
+  --color-capsule-icon: var(--st-capsule-icon);
+  --color-capsule-grip: var(--st-capsule-grip);
+
+  --color-mark-1: var(--st-mark-1-color);
+  --color-mark-2: var(--st-mark-2-color);
+  --color-mark-3: var(--st-mark-3-color);
+
+  /* shadcn 語意色 */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* 圓角：chip 4、control 6、card 8、capsule 只給浮動膠囊。sm/md/lg 給 shadcn 元件用。 */
+  --radius-chip: var(--st-r-chip);
+  --radius-control: var(--st-r-control);
+  --radius-card: var(--st-r-card);
+  --radius-capsule: var(--st-r-capsule);
+  --radius-sm: var(--st-r-chip);
+  --radius-md: var(--st-r-control);
+  --radius-lg: var(--st-r-card);
+
+  /* 陰影 */
+  --shadow-pop: var(--st-shadow-pop);
+  --shadow-capsule: var(--st-shadow-capsule);
+  --shadow-seg: var(--st-shadow-seg);
+  --shadow-knob: var(--st-shadow-knob);
+
+  /* 動態 */
+  --ease-st: var(--st-ease);
+  --default-transition-duration: var(--st-dur);
+  --default-transition-timing-function: var(--st-ease);
+}
+
+/* 計時點大小（固定，跨畫面一致） */
+@utility mark-1 {
+  width: var(--st-mark-1);
+  height: var(--st-mark-1);
+}
+@utility mark-2 {
+  width: var(--st-mark-2);
+  height: var(--st-mark-2);
+}
+@utility mark-3 {
+  width: var(--st-mark-3);
+  height: var(--st-mark-3);
+}
+
+/* 數字：Barlow Semi Condensed 等寬數字（對應 .impeccable/design/components.css 的 .num） */
+@utility num {
+  font-family: var(--st-font-num);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before {
+    border-color: var(--border);
+  }
+  body {
+    font-family: var(--st-font);
+    font-size: var(--st-fs-13);
+    line-height: 1.5;
+    color: var(--st-text);
+    background: var(--st-ground);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--st-navy-soft);
+    color: var(--st-navy-press);
+  }
+  :focus-visible {
+    outline: 2px solid var(--st-focus);
+    outline-offset: 2px;
+  }
+}

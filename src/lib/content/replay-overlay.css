@@ -1,0 +1,279 @@
+/* 步跡 網頁上回放覆蓋層（任務 17）
+   放在網頁的 Shadow DOM 裡（宿主加 rr-block），不載入 Tailwind；token 抄在 .st-root 上
+   （名稱和 src/styles/tokens.css 相同，改那邊時要同步這裡）。一律用 px，不用 rem。
+   Barlow 由 replay-overlay.ts 用 FontFace API 載入（家族名稱 "StepTrace Barlow"，和膠囊相同）。 */
+
+/* 宿主：蓋滿視窗，放在 top layer（popover），網頁的 z-index、modal dialog 都蓋不過。
+   Shadow DOM 的 :host !important 比網頁的 !important 優先，網頁的樣式動不到。 */
+:host {
+  all: initial !important;
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important; height: 100vh !important;
+  max-width: none !important; max-height: none !important;
+  margin: 0 !important; padding: 0 !important; border: 0 !important;
+  overflow: hidden !important;
+  z-index: 2147483647 !important;
+  transform: none !important; filter: none !important; opacity: 1 !important;
+  visibility: visible !important; pointer-events: auto !important;
+  background: transparent !important;
+  color-scheme: light !important;
+}
+:host([data-hidden]) { display: none !important; }
+
+.st-root {
+  --st-board: #161c28;
+  --st-board-2: #262e3d;
+  --st-paper: #ffffff;
+  --st-paper-sunken: #f6f8fb;
+  --st-line: #e1e6ee;
+  --st-text: #161c28;
+  --st-text-2: #3a4456;
+  --st-text-3: #556175;
+  --st-text-on-board: #ffffff;
+  --st-text-on-board-2: #aab5c6;
+  --st-navy: #1b4f9c;
+  --st-navy-hover: #163f7d;
+  --st-navy-press: #112f5d;
+  --st-navy-soft: #eef4fb;
+  --st-navy-mid: #4d84cb;
+  --st-mark-3-color: #8a96a8;
+  --st-focus: #348bc9;
+  --st-danger-soft: #fbeaea;
+  --st-r-chip: 4px;
+  --st-r-control: 6px;
+  --st-r-card: 8px;
+  --st-shadow-pop: 0 8px 24px rgba(22, 28, 40, 0.14), 0 2px 6px rgba(22, 28, 40, 0.08);
+  --st-shadow-capsule: 0 6px 18px rgba(22, 28, 40, 0.22), 0 1px 3px rgba(22, 28, 40, 0.16);
+  --st-shadow-knob: 0 1px 3px rgba(22, 28, 40, 0.25);
+  --st-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --st-dur-fast: 120ms;
+  --st-dur-bar: 220ms;
+  --st-font: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+  --st-font-num: "StepTrace Barlow", "Barlow Semi Condensed", "Avenir Next Condensed", system-ui, sans-serif;
+
+  position: absolute; inset: 0;
+  font-family: var(--st-font); font-size: 13px; line-height: 1.5; color: var(--st-text-on-board);
+  background: var(--st-board);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  overflow: hidden;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--st-focus); outline-offset: 2px; }
+.num { font-family: var(--st-font-num); font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+
+/* ─── 舞台：錄到的畫面 1:1，比視窗大時等比縮小置中 ─── */
+.st-stage { position: absolute; inset: 0; overflow: hidden; }
+.st-fit { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.st-fit .replayer-wrapper { position: relative; }
+.st-fit .replayer-wrapper > iframe { display: block; border: 0; background: #fff; pointer-events: none; }
+
+/* 游標：rrweb 預設是 data: 圖片（CSP 會擋），改用覆蓋層放進去的 SVG 箭頭（和畫面稿相同） */
+.replayer-mouse.st-cursor { background-image: none; }
+.replayer-mouse.st-cursor::after { display: none; }
+.replayer-mouse.st-cursor > svg {
+  position: relative; z-index: 2; width: 20px; height: 20px;
+  fill: #fff; stroke: #111; stroke-width: 1.2; stroke-linejoin: round;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}
+
+/* 點擊漣漪（和回放頁 replay.css 相同） */
+.replayer-mouse::before {
+  content: ""; position: absolute; left: 0; top: 0; width: 56px; height: 56px; border-radius: 9999px;
+  border: 3px solid rgb(37 99 235); background: rgb(37 99 235 / 0.25); box-shadow: 0 0 0 2px rgb(255 255 255 / 0.85);
+  transform: translate(-50%, -50%) scale(0); opacity: 0; pointer-events: none;
+}
+.replayer-mouse.active::before { animation: st-ripple 0.5s ease-out 1; }
+@keyframes st-ripple {
+  0% { transform: translate(-50%, -50%) scale(0.2); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.4); opacity: 0; }
+}
+
+/* ─── 外框與標籤：避免和真的網頁混淆 ─── */
+.st-frame {
+  position: absolute; inset: 0; pointer-events: none;
+  box-shadow: inset 0 0 0 3px var(--st-navy);
+}
+.st-label {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 28px; padding: 0 14px;
+  border-radius: 0 0 var(--st-r-control) var(--st-r-control);
+  background: var(--st-navy); color: #fff; font-size: 12px; font-weight: 500; white-space: nowrap;
+  pointer-events: none;
+}
+.st-label .dot { width: 7px; height: 7px; border-radius: 50%; background: #fff; opacity: 0.85; }
+
+/* 讀取中、錯誤 */
+.st-status {
+  position: absolute; inset: 0; display: grid; place-items: center; padding: 24px;
+  pointer-events: none;
+}
+.st-status p { max-width: 520px; text-align: center; font-size: 13px; color: var(--st-text-on-board-2); }
+.st-status[data-tone="error"] p { color: var(--st-danger-soft); }
+
+/* 事件提示（右上角，和回放頁相同） */
+.st-toasts {
+  position: absolute; z-index: 2; display: grid; justify-items: end; gap: 8px;
+  transform: translateX(-100%); pointer-events: none;
+}
+.st-toast {
+  display: flex; align-items: center; gap: 8px; max-width: 100%;
+  background: var(--st-paper); color: var(--st-text); border-radius: var(--st-r-control);
+  padding: 8px 12px; box-shadow: var(--st-shadow-pop); font-size: 13px;
+  animation: st-toast-in var(--st-dur-fast) var(--st-ease);
+}
+.st-toast .txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-toast .num { flex: none; font-size: 12px; color: var(--st-text-3); }
+@keyframes st-toast-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+.mark { display: inline-block; flex: none; border-radius: 50%; }
+.mark[data-level="1"] { width: 10px; height: 10px; background: var(--st-navy); }
+.mark[data-level="2"] { width: 7px; height: 7px; background: var(--st-navy-mid); }
+.mark[data-level="3"] { width: 5px; height: 5px; background: var(--st-mark-3-color); }
+
+/* ─── 底部墨色控制列 ─── */
+.st-bar {
+  position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 3;
+  display: flex; align-items: center; gap: 12px;
+  width: min(1040px, calc(100% - 32px));
+  padding: 8px 10px 8px 8px;
+  background: var(--st-board); color: var(--st-text-on-board);
+  border: 1px solid var(--st-board-2);
+  border-radius: var(--st-r-card);
+  box-shadow: var(--st-shadow-capsule);
+  transition: transform var(--st-dur-bar) var(--st-ease), opacity var(--st-dur-bar) var(--st-ease), visibility 0s linear 0s;
+}
+/* 收起：控制列往下滑出並淡出（移出後 visibility hidden，不擋回放畫面的點擊位置、也不能聚焦） */
+.st-root[data-bar="collapsed"] .st-bar {
+  transform: translate(-50%, calc(100% + 24px)); opacity: 0; visibility: hidden; pointer-events: none;
+  transition: transform var(--st-dur-bar) var(--st-ease), opacity var(--st-dur-bar) var(--st-ease), visibility 0s linear var(--st-dur-bar);
+}
+
+/* 收起後的底部標籤：海軍藍、上圓角，和上方「步跡回放中」標籤上下對稱 */
+.st-bartab {
+  position: absolute; left: 50%; bottom: 0; z-index: 3;
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 28px; padding: 0 14px;
+  border-radius: var(--st-r-control) var(--st-r-control) 0 0;
+  background: var(--st-navy); color: #fff; font-size: 12px; font-weight: 500; white-space: nowrap;
+  transform: translate(-50%, 100%); opacity: 0; visibility: hidden; pointer-events: none;
+  transition: transform var(--st-dur-bar) var(--st-ease), opacity var(--st-dur-bar) var(--st-ease), visibility 0s linear var(--st-dur-bar);
+}
+.st-root[data-bar="collapsed"] .st-bartab {
+  transform: translate(-50%, 0); opacity: 1; visibility: visible; pointer-events: auto;
+  transition: transform var(--st-dur-bar) var(--st-ease), opacity var(--st-dur-bar) var(--st-ease), visibility 0s linear 0s;
+}
+.st-bartab:hover { background: var(--st-navy-hover); }
+.st-bartab svg { width: 14px; height: 14px; stroke-width: 2; }
+.st-bartab .num { font-size: 13px; font-weight: 700; }
+.st-bartab .mini { position: relative; width: 46px; height: 3px; border-radius: 2px; background: rgb(255 255 255 / 0.3); overflow: hidden; }
+.st-bartab .fill { position: absolute; left: 0; top: 0; bottom: 0; background: #fff; border-radius: 2px; }
+/* 自動收起時焦點會移到標籤上（不能留在藏起來的控制列），只有最近在用鍵盤時才畫焦點外框 */
+.st-bartab:focus-visible { outline: none; }
+.st-root[data-input="keyboard"] .st-bartab:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+
+/* 「固定」打開時圖示和文字反白 */
+.st-btn-pin[aria-pressed="true"] { background: var(--st-board-2); color: #fff; }
+.st-btn-pin[aria-pressed="true"] svg { fill: currentColor; }
+
+.st-play {
+  width: 36px; height: 36px; flex: none; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--st-navy); color: #fff;
+  transition: background-color var(--st-dur-fast) var(--st-ease);
+}
+.st-play:hover { background: var(--st-navy-hover); }
+.st-play:active { background: var(--st-navy-press); }
+.st-play[disabled], .st-btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+.st-time { flex: none; font-size: 20px; font-weight: 700; line-height: 1; white-space: nowrap; color: var(--st-text-on-board); }
+.st-time span { font-weight: 400; color: var(--st-text-on-board-2); }
+
+.st-track { position: relative; flex: 1; min-width: 80px; height: 28px; cursor: pointer; touch-action: none; border-radius: var(--st-r-control); }
+.st-track::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; height: 4px; border-radius: 2px; background: var(--st-board-2); }
+.st-track[aria-disabled="true"] { cursor: default; }
+.st-done { position: absolute; left: 0; top: 12px; height: 4px; border-radius: 2px; background: var(--st-navy-mid); }
+.st-dot { position: absolute; top: 14px; transform: translate(-50%, -50%); box-sizing: content-box; border: 2px solid var(--st-board); pointer-events: none; }
+.st-knob {
+  position: absolute; top: 7px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%;
+  background: var(--st-paper); border: 3px solid var(--st-navy-mid); box-shadow: var(--st-shadow-knob); pointer-events: none;
+}
+
+.st-btn {
+  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  height: 32px; padding: 0 10px; border-radius: var(--st-r-control);
+  font-size: 13px; font-weight: 500; white-space: nowrap; color: var(--st-text-on-board);
+  transition: background-color var(--st-dur-fast) var(--st-ease);
+}
+.st-btn:hover { background: var(--st-board-2); }
+.st-btn[aria-expanded="true"] { background: var(--st-board-2); }
+.st-btn kbd {
+  font-family: var(--st-font-num); font-size: 11px; line-height: 16px; padding: 0 5px;
+  border: 1px solid #3a4456; border-radius: var(--st-r-chip); color: var(--st-text-on-board-2);
+}
+.st-sep { width: 1px; height: 24px; background: var(--st-board-2); flex: none; }
+
+/* 播放速度：墨色版的分段切換（底槽 board-2、選中那格白底海軍藍字，和小視窗的分段切換同一個樣子） */
+.st-speed { display: inline-flex; flex: none; padding: 2px; border-radius: var(--st-r-control); background: var(--st-board-2); }
+.st-speed button {
+  min-width: 38px; height: 24px; padding: 0 8px; border-radius: var(--st-r-chip);
+  font-size: 12px; color: var(--st-text-on-board-2);
+  transition: background-color var(--st-dur-fast) var(--st-ease), color var(--st-dur-fast) var(--st-ease);
+}
+.st-speed button:hover { color: var(--st-text-on-board); }
+.st-speed button[aria-pressed="true"] { background: var(--st-paper); color: var(--st-navy); font-weight: 500; }
+.st-speed button[disabled] { opacity: 0.5; cursor: not-allowed; }
+
+/* 窄視窗：優先保留播放、時間、進度條、離開。先把按鈕文字收成圖示，再收起速度與「改用小視窗」，最後收起計時點 */
+@media (max-width: 900px) {
+  .st-btn .lbl, .st-btn kbd { display: none; }
+  .st-btn { padding: 0 8px; }
+}
+@media (max-width: 640px) {
+  .st-speed, .st-sep, .st-btn-window { display: none; }
+}
+@media (max-width: 480px) {
+  .st-btn[aria-controls="st-cps"], .st-btn-pin { display: none; }
+  .st-bar { gap: 8px; }
+}
+
+/* 計時點清單（控制列上方的白紙） */
+.st-cps {
+  position: absolute; z-index: 4; right: max(16px, calc((100% - 1040px) / 2)); bottom: 76px;
+  width: 340px; max-height: min(420px, calc(100% - 120px)); overflow: auto;
+  background: var(--st-paper); color: var(--st-text);
+  border-radius: var(--st-r-card); box-shadow: var(--st-shadow-pop);
+  padding: 6px;
+}
+.st-cps h2 { font-size: 13px; font-weight: 700; padding: 6px 8px 4px; display: flex; gap: 6px; align-items: baseline; }
+.st-cps h2 span { font-size: 11px; font-weight: 400; color: var(--st-text-3); }
+.st-cps ol { list-style: none; }
+.st-cp {
+  width: 100%; display: grid; grid-template-columns: 44px 12px minmax(0, 1fr); align-items: center; gap: 8px;
+  padding: 7px 8px; border-radius: var(--st-r-control); text-align: left; color: var(--st-text-2);
+}
+.st-cp:hover { background: var(--st-paper-sunken); }
+.st-cp .at { font-size: 13px; color: var(--st-text-3); }
+.st-cp .mk { display: grid; place-items: center; }
+.st-cp .lab { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-cp .lab small { margin-left: 6px; font-size: 11px; color: var(--st-text-3); }
+.st-cp[aria-current="true"] { background: var(--st-navy-soft); }
+.st-cp[aria-current="true"] .at, .st-cp[aria-current="true"] .lab { color: var(--st-navy); font-weight: 700; }
+.st-cps .empty { padding: 8px; font-size: 12px; color: var(--st-text-3); }
+.st-cps .tip { padding: 6px 8px 4px; font-size: 11px; color: var(--st-text-3); }
+
+.st-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .replayer-mouse.active::before { animation-duration: 0.01s; }
+  .st-toast { animation: none; }
+  /* 不做滑動與淡入淡出，直接切換 */
+  .st-bar, .st-bartab, .st-root[data-bar="collapsed"] .st-bar, .st-root[data-bar="collapsed"] .st-bartab { transition: none; }
+}

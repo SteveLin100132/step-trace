@@ -1,0 +1,183 @@
+/* ------------------------------------------------------------------
+   StepTrace 自有元件裡需要偽元素、動畫的部分（錄製脈動、路線軌道、事件軌）。
+   其他樣式都寫在元件的 Tailwind class 裡。規則來源：.impeccable/design/components.css。
+   ------------------------------------------------------------------ */
+@layer components {
+  /* 號碼布的別針孔已全部拿掉（2026-12-01 依使用者要求） */
+
+  /* ---------- 錄製中的點與脈動圈（1.6 秒一輪，減少動態時關閉） ---------- */
+  .st-live-dot {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--st-live);
+  }
+  .st-live-dot::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid var(--st-live);
+    animation: st-pulse 1.6s var(--st-ease) infinite;
+  }
+  @keyframes st-pulse {
+    0% { transform: scale(0.6); opacity: 0.9; }
+    100% { transform: scale(1.6); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .st-live-dot::after { animation: none; opacity: 0; }
+  }
+
+  /* ---------- 計時點：路線 ---------- */
+  .st-route { position: relative; padding: var(--st-s3) var(--st-s3) var(--st-s1) 40px; }
+  .st-route::before {
+    content: "";
+    position: absolute;
+    left: 19px;
+    top: 18px;
+    bottom: 26px;
+    width: 5px;
+    border-radius: 3px;
+    background: var(--st-navy);
+  }
+  /* 車站：15px 白心、3px 海軍藍框 */
+  .st-stn::before {
+    content: "";
+    position: absolute;
+    left: -27px;
+    top: 2px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--st-paper);
+    border: 3px solid var(--st-navy);
+    pointer-events: none;
+  }
+  .st-stn[data-state="live"]::before {
+    border-color: var(--st-live);
+    box-shadow: 0 0 0 3px var(--st-live-ring);
+  }
+  .st-stn[data-state="at"]::before {
+    background: var(--st-navy);
+    box-shadow: 0 0 0 3px var(--st-navy-soft);
+  }
+  /* 掛在兩站之間的事件：第二階是空心圈，第三階是灰色小點 */
+  .st-stn-ev::before {
+    content: "";
+    position: absolute;
+    left: -24px;
+    top: 5px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--st-paper);
+    border: 2px solid var(--st-mark-2-color);
+    box-sizing: border-box;
+    pointer-events: none;
+  }
+  .st-stn-ev[data-level="3"]::before {
+    width: 5px;
+    height: 5px;
+    left: -23px;
+    top: 6px;
+    border: 0;
+    background: var(--st-mark-3-color);
+  }
+  .st-stn-ev[data-level="1"]::before {
+    border-color: var(--st-mark-1-color);
+  }
+
+  /* ---------- 管理頁事件軌 ---------- */
+  .st-strip::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 6px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--st-line);
+  }
+  .st-strip[data-live="true"]::before {
+    background: linear-gradient(90deg, var(--st-line) 85%, var(--st-live) 0);
+  }
+
+  /* ---------- 捲軸（DESIGN.md「捲軸」，2026-12-01 確認；ScrollArea 用） ----------
+     Chrome 121 以後，元素上有標準的 scrollbar-width／scrollbar-color 時 ::-webkit-scrollbar 會被忽略，
+     4px 可見／10px 點擊範圍／上下 6px／圓角只有 ::-webkit-scrollbar 做得到，
+     所以 Chrome 不設標準屬性；只在不支援 ::-webkit-scrollbar 的瀏覽器用標準屬性退而求其次。
+     淡入淡出：thumb 用 inset box-shadow（預設顏色是 currentColor），捲動容器的 color 在透明與 line-hover 之間轉換，
+     內容（.st-scroll-content）再把文字顏色設回來。 */
+  .st-scroll {
+    /* 讓內容裡絕對定位的元素（例如 sr-only 的檔案輸入框）以捲動容器為準，不會撐高整頁 */
+    position: relative;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    color: transparent;
+    transition: color 200ms var(--st-ease);
+  }
+  .st-scroll[data-scroll-active] {
+    color: var(--st-line-hover);
+  }
+  .st-scroll-content {
+    color: var(--st-text);
+  }
+  .st-scroll::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  .st-scroll::-webkit-scrollbar-track {
+    background: transparent;
+    margin: 6px 0;
+  }
+  .st-scroll::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+    box-shadow: inset 0 0 0 10px;
+    min-height: 32px;
+  }
+  .st-scroll::-webkit-scrollbar-thumb:hover {
+    box-shadow: inset 0 0 0 10px var(--st-text-3);
+  }
+  .st-scroll::-webkit-scrollbar-thumb:active {
+    box-shadow: inset 0 0 0 10px var(--st-navy);
+  }
+  .st-scroll::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    .st-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: transparent transparent;
+    }
+    .st-scroll[data-scroll-active] {
+      scrollbar-color: var(--st-line-hover) transparent;
+    }
+  }
+  /* 上下邊緣的漸層提示（16px），不蓋到捲軸 */
+  .st-scroll-fade {
+    position: absolute;
+    left: 0;
+    right: 10px;
+    height: 16px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 150ms var(--st-ease);
+    z-index: 5;
+  }
+  .st-scroll-fade[data-visible] {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .st-scroll,
+    .st-scroll-fade {
+      transition: none;
+    }
+  }
+}

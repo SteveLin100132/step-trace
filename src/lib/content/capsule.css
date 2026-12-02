@@ -1,0 +1,180 @@
+/* 步跡 浮動錄製膠囊（任務 07）
+   放在網頁的 Shadow DOM 裡，不載入 Tailwind，也讀不到擴充功能頁面的 :root token，
+   所以把用到的 token 值抄在 .st-capsule 上（名稱和 src/styles/tokens.css 相同，改那邊時要同步這裡）。
+   一律用 px，不用 rem（rem 會跟著網頁的 html font-size 變）。
+   Barlow 由 capsule.ts 用 FontFace API 載入，家族名稱是 "StepTrace Barlow"，避免和網頁自己的字型撞名；
+   這裡不寫 @font-face：WXT 會把它搬到網頁的 <style>，那樣會被錄進錄製檔。 */
+
+/* 宿主元素（網頁 DOM 裡的 <steptrace-capsule class="rr-block">）：
+   Shadow DOM 裡的 :host !important 比網頁的 !important（連 inline）都優先，網頁的重設樣式動不到它。
+   保持 0×0：rrweb 錄到的 rr_width／rr_height 是 0，回放時 rr-block 的 currentColor 底色就看不到。 */
+:host {
+  all: initial !important;
+  display: block !important;
+  position: fixed !important;
+  top: 0 !important; left: 0 !important;
+  width: 0 !important; height: 0 !important;
+  margin: 0 !important; padding: 0 !important; border: 0 !important;
+  overflow: visible !important;
+  z-index: 2147483647 !important;
+  transform: none !important; filter: none !important; opacity: 1 !important;
+  visibility: visible !important; pointer-events: none !important;
+}
+/* 網頁全螢幕或沒東西要顯示時 */
+:host([data-hidden]) { display: none !important; }
+
+.st-root {
+  --st-board: #161c28;
+  --st-board-2: #262e3d;
+  --st-paper: #ffffff;
+  --st-line: #e1e6ee;
+  --st-text-2: #3a4456;
+  --st-text-on-board: #ffffff;
+  --st-text-on-board-2: #aab5c6;
+  --st-live: #ed9b26;
+  --st-paused: #c3cbd8;
+  --st-navy: #1b4f9c;
+  --st-resume-soft: #e6eef8;
+  --st-link: #1f5aa6;
+  --st-link-hover: #163f75;
+  --st-link-hover-bg: #e6eef8;
+  --st-focus: #348bc9;
+  --st-success-ink: #1d6b48;
+  --st-danger: #c93b3b;
+  --st-danger-hover: #a92f2f;
+  --st-capsule-divider: #3a4456;
+  --st-capsule-icon: #dfe5ee;
+  --st-capsule-grip: #6c798e;
+  --st-r-capsule: 999px;
+  --st-shadow-capsule: 0 6px 18px rgba(22, 28, 40, 0.22), 0 1px 3px rgba(22, 28, 40, 0.16);
+  --st-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --st-dur: 200ms;
+  --st-font: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+  --st-font-num: "StepTrace Barlow", "Barlow Semi Condensed", "Avenir Next Condensed", system-ui, sans-serif;
+  --st-gap: 20px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+.st-root[hidden], .st-capsule [hidden] { display: none !important; }
+
+/* 膠囊本身固定在視窗角落；宿主元素是 0×0，錄製檔裡只會留下一個 0×0 的 rr-block 空元素 */
+.st-capsule {
+  position: fixed;
+  z-index: 2147483647;
+  display: inline-flex; align-items: center; gap: 10px;
+  height: 40px; padding: 0 6px 0 14px;
+  border-radius: var(--st-r-capsule);
+  background: var(--st-board); color: var(--st-text-on-board);
+  box-shadow: var(--st-shadow-capsule);
+  font-family: var(--st-font); font-size: 12px; font-weight: 400; line-height: 1.4;
+  font-style: normal; letter-spacing: normal; text-transform: none; text-align: left;
+  white-space: nowrap; direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  user-select: none; -webkit-user-select: none;
+  pointer-events: auto;
+  cursor: default;
+  transition: opacity var(--st-dur) var(--st-ease);
+}
+.st-capsule[data-corner="br"] { right: var(--st-gap); bottom: var(--st-gap); }
+.st-capsule[data-corner="bl"] { left: var(--st-gap); bottom: var(--st-gap); }
+.st-capsule[data-corner="tr"] { right: var(--st-gap); top: var(--st-gap); }
+.st-capsule[data-corner="tl"] { left: var(--st-gap); top: var(--st-gap); }
+.st-capsule.is-dragging { transition: none; cursor: grabbing; }
+.st-capsule.is-leaving { opacity: 0; }
+
+/* 錄製中 */
+.live { display: inline-flex; align-items: center; gap: 8px; color: var(--st-live); font-size: 12px; font-weight: 500; }
+.live-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--st-live); position: relative; }
+.live-dot::after {
+  content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--st-live);
+  animation: st-pulse 1.6s var(--st-ease) infinite;
+}
+@keyframes st-pulse { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(1.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .live-dot::after { animation: none; opacity: 0; }
+  .st-capsule { transition: none; }
+}
+
+.t {
+  font-family: var(--st-font-num); font-variant-numeric: tabular-nums; letter-spacing: 0.01em;
+  font-size: 18px; font-weight: 700; line-height: 1; color: var(--st-live);
+}
+.div { flex: none; width: 1px; height: 18px; background: var(--st-capsule-divider); }
+
+button {
+  all: unset;
+  flex: none; box-sizing: border-box;
+  width: 28px; height: 28px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; color: var(--st-capsule-icon);
+  cursor: pointer;
+}
+button:hover { background: var(--st-board-2); color: #fff; }
+button:focus-visible { outline: 2px solid var(--st-focus); outline-offset: 1px; }
+button:disabled { cursor: default; opacity: 0.5; background: transparent; }
+
+svg { display: block; flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.icon-sm { width: 14px; height: 14px; }
+
+.grip { display: inline-flex; color: var(--st-capsule-grip); cursor: grab; margin-right: -4px; padding: 7px 2px; touch-action: none; }
+.is-dragging .grip { cursor: grabbing; }
+
+/* 已收合：只留點和時間（加上展開鈕） */
+.st-capsule.is-min { padding: 0 6px 0 12px; gap: 8px; }
+
+/* 回放造成的暫停：時間變灰、點變灰色方塊 */
+.st-capsule.is-paused { padding: 0 14px; }
+.st-capsule.is-paused .t { color: var(--st-paused); }
+.pause-dot { flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--st-paused); }
+
+/* 手動暫停（任務 21）：狀態與時間灰色「已暫停」；金橘只代表正在錄 */
+.held { display: inline-flex; align-items: center; gap: 6px; color: var(--st-paused); font-size: 12px; font-weight: 500; }
+.held svg { fill: currentColor; stroke: none; }
+.icon-xs { width: 12px; height: 12px; }
+.st-capsule.is-held .t { color: var(--st-paused); }
+/* 繼續鈕：淺藍底、海軍藍播放圖示 */
+button.resume { background: var(--st-resume-soft); color: var(--st-navy); }
+button.resume:hover:not(:disabled) { background: #d4e2f5; color: var(--st-navy); }
+button.resume svg { fill: currentColor; }
+
+/* 取消錄製（任務 20）：垃圾桶滑過或聚焦時變紅 */
+button.discard:hover:not(:disabled),
+button.discard:focus-visible { background: var(--st-danger); color: #fff; }
+
+/* 確認捨棄：「● 捨棄這段錄製？ 03:15 ［捨棄］［返回］」，錄製照常進行（點和時間維持金橘）；不顯示倒數細線 */
+.st-capsule.is-confirm { padding: 0 6px 0 14px; gap: 10px; }
+.q { font-size: 12px; font-weight: 500; color: var(--st-text-on-board); }
+button.text-btn {
+  width: auto; height: 28px; padding: 0 12px; border-radius: var(--st-r-capsule);
+  font-family: var(--st-font); font-size: 12px; font-weight: 500; line-height: 1;
+  color: var(--st-capsule-icon);
+}
+button.text-btn.danger { background: var(--st-danger); color: #fff; }
+button.text-btn.danger:hover:not(:disabled) { background: var(--st-danger-hover); }
+.is-confirm .text-btn.danger + .text-btn { margin-left: -4px; }
+
+/* 已存檔：白底成功墨字（沒有存檔、已捨棄用次要墨字） */
+.st-capsule.is-saved { background: var(--st-paper); color: var(--st-success-ink); border: 1px solid var(--st-line); padding: 0 14px; }
+.st-capsule.is-saved.is-unsaved { color: var(--st-text-2); }
+/* 「開啟 StepTrace →」（方案 D）：用 button.link 提高 specificity，不套用膠囊按鈕的墨色 hover */
+button.link {
+  width: auto; height: auto; gap: 4px; padding: 4px 8px; border-radius: var(--st-r-capsule);
+  background: transparent; color: var(--st-link);
+  font-weight: 500; font-size: 12px; line-height: 1.4; font-family: var(--st-font);
+  transition: background-color 150ms var(--st-ease), color 150ms var(--st-ease);
+}
+button.link .arrow { transition: transform 150ms var(--st-ease); }
+button.link:hover, button.link:focus-visible { background: var(--st-link-hover-bg); color: var(--st-link-hover); }
+button.link:hover .arrow, button.link:focus-visible .arrow { transform: translateX(2px); }
+button.link:focus-visible { outline: 2px solid var(--st-focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  button.link, button.link .arrow { transition: none; }
+  button.link:hover .arrow, button.link:focus-visible .arrow { transform: none; }
+}
+
+/* 給螢幕閱讀器的狀態文字 */
+.sr {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}

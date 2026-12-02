@@ -1,0 +1,59 @@
+/*
+ * 回放舞台裡 rrweb-player 的樣式（只作用在 .st-replay 裡）。
+ * rrweb-player 自己的 style.css 和播放器一起延遲載入；這裡只放覆寫和點擊漣漪。
+ */
+
+/* 播放器本身透明：舞台的墨色底就是背景，錄到的畫面浮在上面 */
+.st-replay .rr-player {
+  float: none;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+.st-replay .replayer-wrapper > iframe {
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+/*
+ * 點擊漣漪。游標 .replayer-mouse 由 rrweb 畫在播放畫面的外層（不在回放的 iframe 裡），
+ * insertStyleRules 管不到，所以樣式加在播放器所在的這一頁。
+ * rrweb 播到點擊時才會把 active 加到游標上；拖動進度條或跳轉時重播的點擊不會加，所以不會一次閃出一堆漣漪。
+ * 錄到的畫面可能是淺色或深色，固定用藍色加白色外圈，兩種底色都看得清楚。
+ */
+.st-replay .replayer-mouse::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 9999px;
+  border: 3px solid rgb(37 99 235);
+  background: rgb(37 99 235 / 0.25);
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.85);
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  pointer-events: none;
+}
+.st-replay .replayer-mouse.active::before {
+  animation: st-replay-ripple 0.5s ease-out 1;
+}
+@keyframes st-replay-ripple {
+  0% { transform: translate(-50%, -50%) scale(0.2); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.4); opacity: 0; }
+}
+
+/* 事件提示淡入 */
+.st-replay .st-toast {
+  animation: st-replay-toast-in var(--st-dur-fast, 120ms) var(--st-ease, ease-out);
+}
+@keyframes st-replay-toast-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-replay .replayer-mouse.active::before { animation-duration: 0.01s; }
+  .st-replay .st-toast { animation: none; }
+}
