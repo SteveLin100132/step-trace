@@ -1,0 +1,111 @@
+<script type="application/json" id="ci2-data">
+{"topic":"主題","goal":"","hintGoal":""}
+</script>
+<form id="ci2" data-template="create-issue/step2-goal@1" lang="zh-Hant" novalidate>
+<h2 class="ci-sr">填寫 issue 的目標</h2>
+<p class="ci-note" data-tab hidden>淡色的字是建議，游標在那一格時按 Tab 採用。</p>
+<label class="ci-lab"><span>目標<span class="ci-req" aria-hidden="true"> *</span></span><textarea name="goal" rows="3" aria-required="true"></textarea></label>
+<p class="ci-err" data-err="goal" role="alert" hidden>請填寫目標。</p>
+<div class="ci-bar"><button type="submit" class="ci-go">送出</button></div>
+<p class="ci-note" data-status aria-live="polite" hidden></p>
+<div class="ci-box" data-fallback hidden>
+<label class="ci-lab">請複製這段內容，貼回對話送出。<textarea rows="5" readonly data-out></textarea></label>
+<div class="ci-bar"><button type="button" class="ci-cp" data-copyout>複製</button><span class="ci-note" data-copied role="status"></span></div>
+</div>
+</form>
+<style>
+#ci2{--ci-line:color-mix(in srgb,currentColor 28%,transparent);--ci-soft:color-mix(in srgb,currentColor 68%,transparent);--ci-hint:color-mix(in srgb,currentColor 42%,transparent);display:grid;gap:12px;padding:8px 0;font-size:14px;line-height:1.5;text-align:left}
+#ci2 [hidden]{display:none!important}
+#ci2 p,#ci2 h2{margin:0}
+#ci2 .ci-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#ci2 .ci-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#ci2 .ci-box{display:grid;gap:12px;padding:12px;border:1px solid var(--ci-line);border-radius:8px}
+#ci2 .ci-note{color:var(--ci-soft);font-size:13px}
+#ci2 .ci-err,#ci2 .ci-req{color:#dc2626}
+#ci2 .ci-err{margin-top:-6px;font-size:13px}
+#ci2 .ci-lab{display:grid;gap:4px;font-size:13px;color:var(--ci-soft)}
+#ci2 textarea,#ci2 button{box-sizing:border-box!important;margin:0!important;padding:0 10px!important;font:inherit!important;font-size:14px!important;font-weight:400!important;color:inherit!important;background:transparent!important;border:1px solid var(--ci-line)!important;border-radius:8px!important;box-shadow:none!important}
+#ci2 button{height:36px!important}
+#ci2 textarea{width:100%!important;height:auto;padding:8px 10px!important;line-height:1.5!important;resize:vertical}
+#ci2 textarea::placeholder{color:var(--ci-hint)!important;opacity:1!important}
+#ci2 [aria-invalid=true]{border-color:#dc2626!important}
+#ci2 button{cursor:pointer;white-space:nowrap}
+#ci2 .ci-cp{background:color-mix(in srgb,currentColor 12%,transparent)!important}
+#ci2 .ci-go{margin-left:auto!important;background:#1d4ed8!important;border-color:#1d4ed8!important;color:#fff!important}
+</style>
+<script>
+(() => {
+  const el = document.getElementById('ci2');
+  const data = JSON.parse(document.getElementById('ci2-data').textContent);
+  const $ = (s) => el.querySelector(s);
+  const str = (v) => (typeof v === 'string' ? v : '');
+  const goal = el.elements.goal;
+  const status = $('[data-status]');
+  const fallback = $('[data-fallback]'), out = $('[data-out]'), copied = $('[data-copied]');
+  const say = (node, text) => { node.textContent = text; node.hidden = !text; };
+  const mark = (on) => {
+    $('[data-err="goal"]').hidden = !on;
+    if (on) goal.setAttribute('aria-invalid', 'true'); else goal.removeAttribute('aria-invalid');
+  };
+
+  // 讓格子高到看得見全部內容；空的時候用建議的長度來量。
+  function fit() {
+    const empty = !goal.value;
+    if (empty) goal.value = goal.placeholder;
+    goal.style.setProperty('height', 'auto', 'important');
+    const height = Math.min(Math.max(goal.scrollHeight + 2, 78), 360);
+    if (empty) goal.value = '';
+    goal.style.setProperty('height', `${height}px`, 'important');
+  }
+
+  goal.value = str(data.goal);
+  goal.placeholder = str(data.hintGoal);
+  goal.dataset.hint = str(data.hintGoal);
+  goal.addEventListener('input', () => { mark(false); say(status, ''); fallback.hidden = true; fit(); });
+  goal.addEventListener('focus', fit);
+  fit();
+  $('[data-tab]').hidden = !goal.dataset.hint;
+  // 表單的寬度變了(例如面板剛打開)，換行的位置會跟著變，高度要重新量。
+  let width = el.clientWidth;
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(() => { if (el.clientWidth !== width) { width = el.clientWidth; fit(); } }).observe(el);
+  }
+
+  el.addEventListener('keydown', (e) => {
+    const t = e.target;
+    if (e.key !== 'Tab' || e.shiftKey || e.isComposing || !t.dataset || !t.dataset.hint || t.value) return;
+    e.preventDefault();
+    t.value = t.dataset.hint;
+    t.dispatchEvent(new Event('input', { bubbles: true }));
+    t.setSelectionRange(t.value.length, t.value.length);
+  });
+
+  async function send(text) {
+    try {
+      if (typeof sendPrompt === 'function') { sendPrompt(text); return true; }
+      if (window.openai && typeof window.openai.sendFollowUpMessage === 'function') { await window.openai.sendFollowUpMessage({ prompt: text }); return true; }
+    } catch (e) {}
+    return false;
+  }
+
+  $('[data-copyout]').onclick = async () => {
+    try { await navigator.clipboard.writeText(out.value); copied.textContent = '已複製'; }
+    catch (e) { out.focus(); out.select(); copied.textContent = '已選取，請手動複製。'; }
+  };
+  el.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    say(status, '');
+    fallback.hidden = true;
+    const missing = !goal.value.trim();
+    mark(missing);
+    if (missing) { goal.focus(); return; }
+    const text = [`【第 2 步｜${str(data.topic)}】`, '目標：', goal.value.trim()].join('\n');
+    if (await send(text)) { say(status, '已送出。如果內容出現在輸入框而沒有直接送出，再送出一次才算完成。'); return; }
+    out.value = text;
+    copied.textContent = '';
+    fallback.hidden = false;
+    out.focus();
+    out.select();
+  });
+})();
+</script>

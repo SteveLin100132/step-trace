@@ -1,0 +1,8 @@
+{
+  "$schema": "https://cdn.jsdelivr.net/npm/notecraftapp/schemas/ignore.schema.json",
+  "ignore": [
+    "# 路徑相對筆記資料夾 docs/（npx notecraftapp view ./docs）",
+    "/brand/",
+    "/tasks/"
+  ]
+}

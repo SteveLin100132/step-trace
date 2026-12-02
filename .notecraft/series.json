@@ -1,0 +1,19 @@
+{
+  "series": [
+    {
+      "id": "steptrace",
+      "title": "StepTrace",
+      "eyebrow": "Chrome Extension",
+      "description": "從產品故事、使用手冊、需求與已確認的決定、網頁自訂事件橋接，到手動驗收清單的閱讀路徑。",
+      "accent": "blue",
+      "icon": "layers",
+      "slugs": [
+        "product-story",
+        "user-manual",
+        "requirements",
+        "bridge",
+        "acceptance"
+      ]
+    }
+  ]
+}
