@@ -1,0 +1,78 @@
+# 發布 GitHub Release 時，把擴充功能打包成 zip 附加到那個 Release。
+#
+# - 觸發：Release 發布（release skill 在本機用 gh 建立 Release 後觸發），
+#   或手動指定 tag 重新打包（workflow_dispatch）。
+# - 打包前跑 test、typecheck、lint，並確認 tag 與 package.json 的版號一致。
+# - 產物：steptrace-<版號>-chrome.zip，可上傳 Chrome 線上應用程式商店，
+#   也可解壓縮後用「載入未封裝項目」安裝。
+name: Release zip
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 要重新打包的 tag（例如 v0.1.0），那個 tag 必須已經有 GitHub Release
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-zip-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Checkout tag
+        uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: 確認 tag 與 package.json 版號一致
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "v${version}" ]; then
+            echo "::error::tag $TAG 與 package.json 的版號 ${version} 不一致"
+            exit 1
+          fi
+          echo "VERSION=${version}" >> "$GITHUB_ENV"
+
+      - name: Install
+        run: npm ci
+
+      - name: Test
+        run: npm run test
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Zip
+        run: npm run zip
+
+      - name: 附加到 GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file=".output/steptrace-${VERSION}-chrome.zip"
+          if [ ! -f "$file" ]; then
+            echo "::error::找不到 $file"
+            ls -la .output
+            exit 1
+          fi
+          gh release upload "$TAG" "$file" --clobber --repo "$GITHUB_REPOSITORY"
