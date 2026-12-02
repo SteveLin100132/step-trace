@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="1520" height="600" font-family="-apple-system, 'PingFang TC', 'Noto Sans TC', sans-serif">
+  <rect x="0.5" y="0.5" width="759" height="299" fill="#ffffff" stroke="#e1e6ee"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9aa6b8"/></marker>
+  </defs>
+  <!-- build -->
+  <text x="32" y="40" font-size="13" fill="#6c798e">同一份產出</text>
+  <rect x="32" y="112" width="170" height="76" rx="8" fill="#ffffff" stroke="#cbd3df"/>
+  <text x="48" y="138" font-size="12" fill="#3a4456" font-family="ui-monospace, Menlo, monospace">npm ci &amp;&amp;</text>
+  <text x="48" y="156" font-size="12" fill="#3a4456" font-family="ui-monospace, Menlo, monospace">npm run build</text>
+  <text x="48" y="176" font-size="11" fill="#6c798e" font-family="ui-monospace, Menlo, monospace">.output/chrome-mv3/</text>
+  <path d="M202 140 C 240 140, 240 82, 276 82" fill="none" stroke="#9aa6b8" stroke-width="1.5" marker-end="url(#a)"/>
+  <path d="M202 160 C 240 160, 240 218, 276 218" fill="none" stroke="#9aa6b8" stroke-width="1.5" marker-end="url(#a)"/>
+  <!-- auto lane -->
+  <rect x="278" y="44" width="196" height="76" rx="8" fill="#eef4fb" stroke="#adc8e8"/>
+  <text x="294" y="70" font-size="14" font-weight="600" fill="#1b4f9c">headless Chrome</text>
+  <text x="294" y="90" font-size="12" fill="#3a4456">Chrome for Testing 156</text>
+  <text x="294" y="108" font-size="12" fill="#3a4456">腳本自動操作</text>
+  <path d="M474 82 L 516 82" stroke="#9aa6b8" stroke-width="1.5" marker-end="url(#a)"/>
+  <rect x="518" y="44" width="210" height="76" rx="8" fill="#ffffff" stroke="#adc8e8"/>
+  <text x="534" y="70" font-size="13" font-weight="600" fill="#1b4f9c">已自動驗證</text>
+  <text x="534" y="90" font-size="11" fill="#3a4456" font-family="ui-monospace, Menlo, monospace">docs/tasks/13-acceptance.md</text>
+  <text x="534" y="108" font-size="11" fill="#3a4456" font-family="ui-monospace, Menlo, monospace">notes/NN-screens/*.json</text>
+  <!-- manual lane -->
+  <rect x="278" y="180" width="196" height="76" rx="8" fill="#fdf4e6" stroke="#f6cd86"/>
+  <text x="294" y="206" font-size="14" font-weight="600" fill="#a04f15">你的 Chrome</text>
+  <text x="294" y="226" font-size="12" fill="#3a4456">載入未封裝項目</text>
+  <text x="294" y="244" font-size="12" fill="#3a4456">逐項打勾</text>
+  <path d="M474 218 L 516 218" stroke="#9aa6b8" stroke-width="1.5" marker-end="url(#a)"/>
+  <rect x="518" y="180" width="210" height="76" rx="8" fill="#ffffff" stroke="#f6cd86"/>
+  <text x="534" y="204" font-size="13" font-weight="600" fill="#a04f15">headless 測不到的</text>
+  <text x="534" y="223" font-size="11.5" fill="#3a4456">真的小選單、side panel、視窗</text>
+  <text x="534" y="240" font-size="11.5" fill="#3a4456">捲軸外觀、VoiceOver、真實網站</text>
+  <line x1="278" y1="150" x2="728" y2="150" stroke="#e1e6ee" stroke-dasharray="4 4"/>
+  <text x="728" y="280" font-size="11" fill="#9aa6b8" text-anchor="end">時間不夠時：跳過已自動驗證，只看沒有標註的項目</text>
+</svg>

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="1520" height="600" font-family="-apple-system, 'PingFang TC', 'Microsoft JhengHei', sans-serif">
+  <rect x="0.5" y="0.5" width="759" height="299" fill="#ffffff" stroke="#e1e6ee"/>
+  <g font-size="13" font-weight="700" fill="#161c28">
+    <text x="32" y="60">錄製中</text>
+    <text x="32" y="126">已暫停</text>
+    <text x="32" y="192">確認捨棄</text>
+    <text x="32" y="258">已存檔</text>
+  </g>
+  <g font-size="11" fill="#6c798e">
+    <text x="32" y="76">金橘＝正在錄</text>
+    <text x="32" y="142">灰色，時間停住</text>
+    <text x="32" y="208">5 秒沒動作自動返回</text>
+    <text x="32" y="274">3 秒後消失</text>
+  </g>
+  <!-- 錄製中 -->
+  <g transform="translate(170 38)">
+    <rect width="300" height="40" rx="20" fill="#161c28"/>
+    <circle cx="22" cy="20" r="5" fill="#ed9b26"/>
+    <text x="34" y="25" font-size="13" fill="#ffffff">錄製中</text>
+    <text x="80" y="25" font-size="15" font-weight="700" fill="#ed9b26">01:24</text>
+    <rect x="136" y="13" width="3" height="14" fill="#ffffff"/><rect x="143" y="13" width="3" height="14" fill="#ffffff"/>
+    <rect x="160" y="13" width="14" height="14" rx="2" fill="#ffffff"/>
+    <rect x="188" y="19" width="12" height="2" fill="#ffffff"/>
+    <rect x="214" y="10" width="1" height="20" fill="#6c798e"/>
+    <path d="M230 14h12M233 14v13h6V14M234 12h4" stroke="#9aa6b8" stroke-width="1.5" fill="none"/>
+    <g fill="#9aa6b8"><circle cx="262" cy="15" r="1.6"/><circle cx="268" cy="15" r="1.6"/><circle cx="262" cy="20" r="1.6"/><circle cx="268" cy="20" r="1.6"/><circle cx="262" cy="25" r="1.6"/><circle cx="268" cy="25" r="1.6"/></g>
+  </g>
+  <!-- 已暫停 -->
+  <g transform="translate(170 104)">
+    <rect width="300" height="40" rx="20" fill="#161c28"/>
+    <rect x="17" y="14" width="3" height="12" fill="#c3cbd8"/><rect x="23" y="14" width="3" height="12" fill="#c3cbd8"/>
+    <text x="34" y="25" font-size="13" fill="#c3cbd8">已暫停</text>
+    <text x="80" y="25" font-size="15" font-weight="700" fill="#c3cbd8">01:24</text>
+    <rect x="128" y="9" width="24" height="22" rx="5" fill="#e6eef8"/>
+    <path d="M136 14l9 6-9 6z" fill="#1b4f9c"/>
+    <rect x="160" y="13" width="14" height="14" rx="2" fill="#ffffff"/>
+    <rect x="188" y="19" width="12" height="2" fill="#ffffff"/>
+    <rect x="214" y="10" width="1" height="20" fill="#6c798e"/>
+    <path d="M230 14h12M233 14v13h6V14M234 12h4" stroke="#9aa6b8" stroke-width="1.5" fill="none"/>
+    <g fill="#9aa6b8"><circle cx="262" cy="15" r="1.6"/><circle cx="268" cy="15" r="1.6"/><circle cx="262" cy="20" r="1.6"/><circle cx="268" cy="20" r="1.6"/><circle cx="262" cy="25" r="1.6"/><circle cx="268" cy="25" r="1.6"/></g>
+  </g>
+  <!-- 確認捨棄 -->
+  <g transform="translate(170 170)">
+    <rect width="330" height="40" rx="20" fill="#161c28"/>
+    <circle cx="22" cy="20" r="5" fill="#ed9b26"/>
+    <text x="34" y="25" font-size="13" fill="#ffffff">捨棄這段錄製？</text>
+    <text x="134" y="25" font-size="15" font-weight="700" fill="#ed9b26">03:15</text>
+    <rect x="190" y="8" width="56" height="24" rx="12" fill="#c93b3b"/>
+    <text x="218" y="25" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">捨棄</text>
+    <rect x="254" y="8" width="60" height="24" rx="12" fill="none" stroke="#7ba6da" stroke-width="2"/>
+    <text x="284" y="25" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">返回</text>
+  </g>
+  <!-- 已存檔 -->
+  <g transform="translate(170 236)">
+    <rect x="0.5" y="0.5" width="299" height="39" rx="19.5" fill="#ffffff" stroke="#cbd3df"/>
+    <path d="M18 20l5 5 9-10" stroke="#2e9e6b" stroke-width="2" fill="none"/>
+    <text x="40" y="25" font-size="13" fill="#3a4456" font-weight="600">已存檔 · 84 秒</text>
+    <text x="284" y="25" font-size="12" fill="#1b4f9c" font-weight="600" text-anchor="end">開啟 StepTrace →</text>
+  </g>
+  <!-- 右側說明 -->
+  <g font-size="11" fill="#3a4456">
+    <line x1="490" y1="58" x2="530" y2="58" stroke="#cbd3df"/>
+    <text x="538" y="54">暫停、停止、收合 ｜ 垃圾桶、把手</text>
+    <text x="538" y="70" fill="#6c798e">垃圾桶離停止最遠，不是「關閉」</text>
+    <line x1="490" y1="124" x2="530" y2="124" stroke="#cbd3df"/>
+    <text x="538" y="120">暫停鈕變成淺藍底播放圖示</text>
+    <text x="538" y="136" fill="#6c798e">按下「繼續錄製」</text>
+    <line x1="520" y1="190" x2="540" y2="190" stroke="#cbd3df"/>
+    <text x="548" y="186">焦點預設在「返回」</text>
+    <text x="548" y="202" fill="#6c798e">Esc 也是返回；錄製不中斷</text>
+    <line x1="490" y1="256" x2="530" y2="256" stroke="#cbd3df"/>
+    <text x="538" y="252">打開全部錄製，</text>
+    <text x="538" y="268" fill="#6c798e">篩選到這個網域</text>
+  </g>
+</svg>

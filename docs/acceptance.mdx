@@ -1,0 +1,429 @@
+---
+title: StepTrace 手動驗收清單
+description: 在自己的 Chrome 逐項打勾的驗收清單；headless Chrome 已跑過的項目有標註，時間不夠時只看沒標註的項目。
+tags: [steptrace, 驗收, chrome-extension, 手動測試]
+category: 驗收
+createdAt: "2026-12-02"
+updatedAt: "2026-12-02"
+---
+
+給使用者在自己的 Chrome 逐項打勾。標「:badge[已自動驗證]{variant="success" size="sm" icon="check"}」的項目已經在 :tip[headless Chrome]{content="沒有畫面的 Chrome，由腳本自動操作。"}（Chrome for Testing 156，載入 `npm run build` 的產出）實際跑過，結果記在 `docs/tasks/13-acceptance.md` 的「紀錄」與括號裡的路徑；時間不夠時可以跳過，只看沒有標註的項目。手動要看的細節另外標 :badge[手動看]{variant="warning" size="sm" icon="flag"}、:badge[要手動確認]{variant="warning" size="sm" icon="flag"}。
+
+:::define{id="accept.notes-dir" label="notes/ 共用筆記資料夾"}
+`notes/` 指共用筆記資料夾 `~/Library/Application Support/Claude/side-session-notes/local_730b104e-aaf1-43fb-a3d7-ebb53ba949ba/`。
+:::
+
+![驗收的兩條路線：同一份 build 產出，一條在 headless Chrome 自動跑、結果寫進 docs/tasks 與 notes/，另一條由使用者在自己的 Chrome 載入未封裝項目逐項打勾](./assets/illustrations/acceptance-test-env.svg)
+
+:::warning{title="headless 測不到、一定要手動看的重點（建議依序做）"}
+1. 真的工具列小選單：高度不出現捲軸、角色下拉選單、「?」提示、Esc（[第 1 節](#1-工具列小選單與-side-panelheadless-測不到)）
+2. 真的 side panel：目前分頁資訊列、回放方式切換鈕（[第 1](#1-工具列小選單與-side-panelheadless-測不到)、[6 節](#6-side-panel-的最近的錄製)）
+3. 「網頁上」回放：真的 side panel／小選單／全部錄製視窗、真實網站、縮放比例、大檔（[第 8b 節](#8b-回放方式小視窗網頁上任務-17)）
+4. 獨立小視窗的位置大小記憶、單一視窗、多螢幕（[第 7 節](#7-獨立小視窗headless-測不到視窗行為)）
+5. 捲軸外觀（macOS「捲軸：自動」、拖曳中的顏色）（[第 1 節](#1-工具列小選單與-side-panelheadless-測不到)）
+6. 自己網站與 TrendMile CRM 的實錄（[第 13 節](#13-實錄trendmile-crm)）
+7. service worker 自己休眠後接續（[第 10 節](#10-service-worker-休眠與分頁關閉)）
+8. 螢幕閱讀器（VoiceOver）：角色下拉選單、開始按鈕、網頁上回放的控制列（[第 1](#1-工具列小選單與-side-panelheadless-測不到)、[8b 節](#8b-回放方式小視窗網頁上任務-17)）
+9. 編輯錄製：對話框文字與版面、鉛筆好不好找、回放頁儲存後的行為、真實網站網頁送的角色沒被改（[第 9b 節](#9b-編輯錄製情境名稱與角色任務-18)）
+:::
+
+{/* @ai-visualize
+id: accept-manual-walkthrough
+type: motion
+prompt: |
+  核心洞察：headless 測不到的 9 個重點散在 7 個節次裡，照順序走一遍就不會漏；每一點都對應到原文的節次與那幾節裡要手動做的項目。
+  互動：stepper 走查，上一步／下一步或點左側 1–9 的編號切換重點；每一點可按「看過了」打勾（只存在這個頁面的 state，不寫進文件），上方進度條顯示看過幾點。
+  圖形：左側直式編號軌（9 個圓點，目前那點海軍藍、看過的橘色勾）；右側面板顯示重點文字、對應節次的 chip（可點，跳到該節錨點）、以及那幾節裡沒有標「已自動驗證」的項目與「手動看」備註清單。
+  資料/數值：9 個重點與節次對應照本頁開頭的清單；各節要手動的項目由原文統計（第 1 節 10 項＋ 8 則手動看、第 6 節 0 項、第 7 節 6 項、第 8b 節 7 項、第 9b 節 4 項、第 10 節 2 項、第 13 節 7 項）。
+caption: 依建議順序走一遍 headless 測不到的重點，點節次跳到該節
+status: generated
+*/}
+import GeneratedFrame from '@/components/GeneratedFrame.astro'
+import AcceptManualWalkthrough from '@notes/components/accept-manual-walkthrough'
+
+<GeneratedFrame id="accept-manual-walkthrough" type="motion" prompt={"核心洞察：headless 測不到的 9 個重點散在 7 個節次裡，照順序走一遍就不會漏；每一點都對應到原文的節次與那幾節裡要手動做的項目。\n互動：stepper 走查，上一步／下一步或點左側 1–9 的編號切換重點；每一點可按「看過了」打勾（只存在這個頁面的 state，不寫進文件），上方進度條顯示看過幾點。\n圖形：左側直式編號軌（9 個圓點，目前那點海軍藍、看過的橘色勾）；右側面板顯示重點文字、對應節次的 chip（可點，跳到該節錨點）、以及那幾節裡沒有標「已自動驗證」的項目與「手動看」備註清單。\n資料/數值：9 個重點與節次對應照本頁開頭的清單；各節要手動的項目由原文統計（第 1 節 10 項＋ 8 則手動看、第 6 節 0 項、第 7 節 6 項、第 8b 節 7 項、第 9b 節 4 項、第 10 節 2 項、第 13 節 7 項）。"} caption="依建議順序走一遍 headless 測不到的重點，點節次跳到該節">
+  <AcceptManualWalkthrough client:visible />
+</GeneratedFrame>
+
+---
+
+## 0. 準備
+
+- [ ] 在專案目錄執行（Node 22）：
+
+  ```bash title="終端機"
+  npm ci && npm run build
+  ```
+
+- [ ] Chrome 打開 `chrome://extensions`，右上角開啟「開發人員模式」，按「載入未封裝項目」，選 `.output/chrome-mv3/`。
+  - 預期：出現「StepTrace」，沒有紅色「錯誤」按鈕；把它釘選到工具列。
+- [ ] **安裝或重新載入擴充功能之前就開著的分頁沒有 content script**，要先重新整理才能錄，也才能在上面「網頁上」回放。
+- [ ] 從舊版更新時：這一版的 manifest 新增 `scripting` 權限（「網頁上」回放要用），在 `chrome://extensions` 按重新載入後 Chrome 會重新載入擴充功能，**已開著的分頁都要重新整理**。
+  - 預期：權限是 `storage`、`sidePanel`、`tabs`、`unlimitedStorage`、`scripting`，網站存取「所有網站」。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（manifest 內容）
+
+:::tip{title="測試用的網站建議"}
+| 類型 | 建議 |
+| --- | --- |
+| 一般網站 | 任何公司內部系統或 `https://example.com`。 |
+| SPA＋CSP | `https://github.com/`（任一 repo 頁，點檔案、切 Issues 頁籤）。 |
+| 換網域 | 會跳 SSO 的內部系統，或從 Google 搜尋結果點到別的網站。 |
+| 跨網域 iframe | 有嵌入 YouTube／Google 表單／地圖的頁面。 |
+:::
+
+{/* @ai-visualize
+id: accept-coverage
+type: chart
+prompt: |
+  核心洞察：大部分項目已經在 headless Chrome 跑過，手動的工作集中在幾個節次（第 1、7、9c、9d、9e、13 節）；時間不夠時先看這些。
+  互動：每一節一根水平堆疊長條（已自動驗證＝藍、要手動＝橘），點長條或用鍵盤選一節，右側面板列出該節沒有標「已自動驗證」的項目（有編號的保留原編號）與「手動看」備註，面板上有連到該節錨點的連結；上方切換「依節次順序／依要手動的數量排序」。
+  圖形：手寫 SVG 長條圖，左側節次標籤（0、1、…、8b、9b…15），長條旁標「自動 N／手動 N」；頂部總計「179 項：已自動驗證 93、要手動 86」。
+  資料/數值：由 docs/acceptance.md 實際統計（項目＝勾選框；子項目有「已自動驗證」也算該項已自動驗證）。0：4／1；1：19／9（另 8 則手動看）；2：8／5；3：7／4；4：3／2；5：7／6；6：5／5；7：8／2；8：8／6；8b：16／9；9：13／12；9b：11／7；9c：17／7；9d：17／7；9e：19／8；10：4／2；11：1／1；12：1／0；13：7／0；14：1／0；15：3／0（總數／已自動驗證）。
+caption: 各節「已自動驗證」與「要手動」的項目數，點一節看要手動的項目
+status: generated
+*/}
+import AcceptCoverage from '@notes/components/accept-coverage'
+
+<GeneratedFrame id="accept-coverage" type="chart" prompt={"核心洞察：大部分項目已經在 headless Chrome 跑過，手動的工作集中在幾個節次（第 1、7、9c、9d、9e、13 節）；時間不夠時先看這些。\n互動：每一節一根水平堆疊長條（已自動驗證＝藍、要手動＝橘），點長條或用鍵盤選一節，右側面板列出該節沒有標「已自動驗證」的項目（有編號的保留原編號）與「手動看」備註，面板上有連到該節錨點的連結；上方切換「依節次順序／依要手動的數量排序」。\n圖形：手寫 SVG 長條圖，左側節次標籤（0、1、…、8b、9b…15），長條旁標「自動 N／手動 N」；頂部總計「179 項：已自動驗證 93、要手動 86」。\n資料/數值：由 docs/acceptance.md 實際統計（項目＝勾選框；子項目有「已自動驗證」也算該項已自動驗證）。0：4／1；1：19／9（另 8 則手動看）；2：8／5；3：7／4；4：3／2；5：7／6；6：5／5；7：8／2；8：8／6；8b：16／9；9：13／12；9b：11／7；9c：17／7；9d：17／7；9e：19／8；10：4／2；11：1／1；12：1／0；13：7／0；14：1／0；15：3／0（總數／已自動驗證）。"} caption="各節「已自動驗證」與「要手動」的項目數，點一節看要手動的項目">
+  <AcceptCoverage client:visible />
+</GeneratedFrame>
+
+---
+
+## 1. 工具列小選單與 side panel（headless 測不到）
+
+- [ ] 點工具列圖示：出現約 300px 寬的小選單，標題列有 StepTrace logo 與目前分頁網域，**焦點在「操作情境名稱」**。
+- [ ] **小選單高度**：待命約 520px、錄製中約 403px（另一個分頁提示出現時約 445px），在你的螢幕上**不出現捲軸**就看得到全部功能。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（量測 `notes/16-screens/16-popup-after.json`；真的小選單請用眼睛確認）
+- [ ] 號碼布色帶左邊顯示「專案：\<名稱>」（第一次是網域）。**專案名稱可以直接在小選單改**（2026-12-01 追加）：:badge[已自動驗證]{variant="success" size="sm" icon="check"}（`notes/16-screens/16-project-result.json`）
+  - 滑過「專案：…」出現淡白底＋鉛筆；點了在色帶裡變成輸入框、編號暫時收起；Enter 或白底藍勾「儲存」，色帶旁短暫「✓ 已儲存」；✕「取消」不改。儲存或取消後焦點回到「專案」按鈕。
+  - 清空後儲存＝恢復成網域；輸入框空白時淡白字提示「\<網域>（留空會用網域）」。
+  - :badge[手動看]{variant="warning" size="sm" icon="flag"}：**在真的小選單裡編輯時按 Esc**——預期只取消編輯；Chrome 可能直接關掉整個小選單（不會儲存）。如果會關掉，請改用 ✕ 取消，並確認能不能接受。
+  - :badge[手動看]{variant="warning" size="sm" icon="flag"}：白字、半透明底的輸入框在你的螢幕上看得清楚；**空白時的提示字和真的輸入很像**（為了對比度 AA，提示字是 95% 白），能不能分辨。
+  - :badge[手動看]{variant="warning" size="sm" icon="flag"}：改完名稱後打開 side panel，專案欄位已經是新名稱（兩邊即時同步）；錄製中的小選單色帶只顯示、不能點。
+- [ ] **side panel 的專案欄位**：改了以後離開欄位（Tab 或點別處）或按 Enter 就儲存（Enter 不會開始錄製），「專案」標籤右側短暫「✓ 已儲存」；說明文字旁「恢復成網域」把名稱改回網域。已存的錄製不受影響，下一段才用新名稱。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（同上）
+- [ ] **名稱空白時**：「開始錄製」是灰色停用外觀但仍可用 Tab 聚焦，按鈕下方說明「先輸入操作情境名稱，才能開始錄製。」；這時按 Enter 或點按鈕不會開始，焦點回到名稱欄位並短暫紅框（**不再顯示**舊的錯誤文字「請輸入操作情境名稱…」）。輸入名稱後說明變成「準備好了，按下開始錄製。」。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（`notes/16-screens/16-e2e-result.json`）
+  - :badge[手動看]{variant="warning" size="sm" icon="flag"}：灰色外觀與紅框閃一下的感覺是否合適。
+- [ ] **角色（選填）**：名稱下面，預設空白、不自動帶上次的值。點欄位或右邊箭頭打開下拉選單：第一次只有說明「還沒有記住的角色。直接輸入，開始錄製後就會記住…」；有記住的角色時最近用的在前、輸入即時篩選、輸入新值時最下面多「使用『…』（新角色）」。上下鍵移動、Enter 帶入（選單開著時 Enter 不送出表單）、Esc 關閉。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（`notes/16-screens/16-e2e-result.json`）
+  - :badge[手動看]{variant="warning" size="sm" icon="flag"}：**小選單裡打開角色選單時不會被小選單視窗切掉**；角色選單接近底部打開時要往下捲才看得到是否可以接受。
+  - :badge[手動看]{variant="warning" size="sm" icon="flag"}：**小選單裡角色選單開著時按 Esc**——預期只關選單；Chrome 可能直接關掉整個小選單，請確認能不能接受。
+- [ ] 欄位下方的記住角色標籤：最多 3 個＋「+N」，點 +N 展開、「收合」收回；點標籤帶入；點 × 刪除（不用確認）。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（任務 16）
+- [ ] 小選單的角色說明收在標籤旁的「?」：滑過或用 Tab 聚焦時出現提示，**提示應該出現在「?」下方**、不蓋住名稱欄位（headless 量測時視窗太矮才出現在上方）。
+- [ ] 遮罩在小選單是一行「遮罩所有輸入（密碼一律遮罩）」，整列都可以點。
+- [ ] 點「打開 StepTrace」：side panel 在**目前視窗**打開，小選單自動關閉。錄製中再點一次也一樣。
+- [ ] 點「匯入錄製檔」：side panel 打開並**捲到匯入區**，焦點在選檔按鈕；side panel 已經開著時也會捲過去。
+- [ ] side panel 寬度拉到最窄（約 320px）與最寬：版面不破、沒有水平捲軸。
+- [ ] side panel 最上面只有 Chrome 自己的「StepTrace」標題（釘選、關閉），下面是一條細的「目前分頁」資訊列：綠點「目前分頁 **網域**」，右邊「全部錄製」。不會再重複一列 StepTrace logo＋名稱。
+- [ ] 資訊列右邊的「全部錄製」：開出獨立小視窗的全部錄製。
+- [ ] 換到其他分頁：資訊列的網域即時更新。
+- [ ] 開第二個 Chrome 視窗並打開它的 side panel：每個 side panel 只顯示**自己視窗**目前分頁的網域。
+- [ ] side panel 的開始按鈕、名稱空白說明、角色欄位和小選單一樣（角色說明直接顯示在欄位下方，不收進「?」）。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（任務 16）
+- [ ] **捲軸**（小選單、side panel、全部錄製、回放計時點清單都一樣）：平常看不到捲軸；滑鼠移入、捲動、用鍵盤移動焦點時出現細捲軸（可見 4px），停止 1 秒後淡出；上方或下方還有內容時邊緣有淡出漸層；標題列（side panel 資訊列、小選單標題列與底部）固定不動；捲軸出現時內容不會左右跳。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（`notes/16-screens/16-scrollbar-result.json`）
+  - :badge[手動看]{variant="warning" size="sm" icon="flag"}：**拖曳捲軸時是海軍藍**（headless 截不到）。
+  - :badge[手動看]{variant="warning" size="sm" icon="flag"}：macOS「系統設定 → 外觀 → 顯示捲軸：自動」與「永遠」兩種設定下，真的 side panel 與小選單的捲軸都是上面的樣子（Chrome 可能改用系統的浮動捲軸）。
+- [ ] 打開 `chrome://extensions` 分頁：資訊列變灰點＋短原因（例如「`chrome://` 頁面不能錄製」），表單上方有完整說明，開始按鈕停用；小選單只顯示原因與選單。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（畫面內容）
+
+## 2. 開始與停止錄製
+
+- [ ] 在 side panel 輸入名稱、把專案改成好認的名字（例如「人資系統」），保留「遮罩所有輸入」，按「開始錄製」。
+  - 預期：資訊列變金橘點「正在錄製 **網域**」；號碼布＋墨色計時板，時間每秒跳動；網頁右下角出現膠囊「● 錄製中 00:0x」。
+  - 號碼布沒有任何別針孔（色帶和紙面都沒有圓點）。
+- [ ] 填了「角色（選填）」再開始：錄到的每一頁都標上這個角色；網頁自己透過橋接送角色時以網頁為準，同網域之後沿用網頁的值，換到別的網域回到你填的角色。下載的 JSON 裡每個 `recording-start` 都有 `role`。全部錄製頁的「角色」欄與篩選有值。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（`notes/16-screens/16-e2e-result.json`）
+- [ ] 下次在同一個網域開始時，剛才的角色出現在下拉選單與標籤最前面（角色記在**起始分頁**的網域：錄到一半換網域，下次在那個網域不會看到）。
+- [ ] 停止後再開始一段：專案名稱自動帶入上次在這個網域填的值；遮罩勾選框記住上次的選擇。
+- [ ] 從小選單開始（Enter 或「開始錄製」）：小選單關閉，side panel 與膠囊同步變成錄製中。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（side panel 用一般分頁模擬）
+- [ ] 錄製中點小選單：號碼布色帶、名稱、計時板、「停止並存檔」、「回放目前錄到的內容」。按「停止並存檔」後 side panel 與膠囊同步。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 正在錄 A 分頁時切到 B 分頁：side panel 資訊列變成「正在錄製另一個分頁 · 切換過去」（整個畫面只出現一次這個提示），點「切換過去」會切回 A 分頁與它的視窗；小選單也提示並可以切過去。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（小選單；side panel 資訊列請手動看）
+- [ ] B 分頁的操作不會出現在錄製檔裡。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+
+## 3. 跨頁接續、SPA、CSP、iframe
+
+- [ ] 一般網站：點連結換頁、按 F5 重新整理、按「上一頁」（bfcache）——每次載入後膠囊仍在，計時不歸零。
+- [ ] 換網域（例如 SSO 登入再跳回）：錄製接續。side panel 計時點列出新網域的頁面，標題「N 個 · N 頁 · 2 個網域」。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（localhost ↔ 127.0.0.1）
+- [ ] SPA（GitHub repo 頁點檔案、切頁籤）：每次換頁在計時點多一站「頁面：\<標題>」，不會整頁重新快照。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（pushState 測試頁）
+- [ ] CSP 很嚴的網站（GitHub）：照常錄製、膠囊照常顯示。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（`default-src 'none'` 測試頁）
+- [ ] 跨網域 iframe：在 iframe 裡的欄位打字、點擊，回放時 iframe 內容與操作看得到。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 快速連續換頁（DevTools Network 勾 Disable cache，連點幾個連結）：停止後回放，每一頁都在，沒有空白段。
+- [ ] 會在搜尋框每打一字就改網址的網站：計時點是否出現太多「頁面」站。記下網站與數量（決定要不要忽略只改查詢字串的換頁）。
+
+## 4. 遮罩
+
+- [ ] 勾選「遮罩所有輸入」錄一段（文字欄、textarea、密碼、iframe 欄位都打字）→ 回放全部是 `*`，下載的 JSON 搜尋不到打過的字。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 取消勾選再錄一段 → 回放看得到文字，**密碼仍是 `*`**。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（任務 05）
+- [ ] 網頁元素有 `rr-mask` class 時，取消勾選也會遮罩。
+
+## 5. 浮動膠囊
+
+- [ ] 預設在右下角；拖到四個角落，放開會吸附；重新整理後停在同一個角落。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（任務 07）
+- [ ] 按「－」收合成只有點和時間；再點展開。重新整理後保持收合。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（任務 07）
+- [ ] 在回放錄製中的那一段時，膠囊顯示「回放中，暫停錄製」。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 按膠囊的停止鈕：顯示「已存檔 · N 秒」與「開啟 StepTrace」，3 秒後消失。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（任務 07）
+- [ ] 在你常用、樣式很重的網站上看：膠囊外觀不被網頁樣式影響、不擋到重要按鈕。
+- [ ] 網頁進入全螢幕（例如影片全螢幕）時膠囊隱藏，離開後回來。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（任務 07）
+- [ ] 回放時**看不到膠囊**，原本的位置沒有黑色色塊。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+
+## 6. side panel 的最近的錄製
+
+- [ ] 停止後出現「已存檔」，最近的錄製最上面多一列：名稱、時間 · 長度、回放／下載／刪除。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 標題旁「N 段 · 容量」正確；只列最新 3 段；至少一段時有「管理全部錄製（N）」和「全部匯出」。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 「最近的錄製」標題列右側有「小視窗 | 網頁上」的回放方式切換鈕，320px 寬的 side panel 也放得下；切換後全部錄製頁的切換鈕同步，關掉瀏覽器再打開仍記得。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（`notes/17-screens/17-e2e-result.json`）
+- [ ] 錄製中點計時點：依回放方式在獨立小視窗或網頁上回放，從那個時間開始播放。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（任務 09、17）
+- [ ] 計時點切「路線」，關掉 side panel 再打開仍是路線。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（任務 09）
+
+## 7. 獨立小視窗（headless 測不到視窗行為）
+
+- [ ] 從 side panel 按「管理全部錄製」：開出**沒有分頁列和網址列**的視窗，約 1100×720，置中。
+- [ ] 小視窗開著時，從小選單按「管理全部錄製」、從 side panel 按某段的「回放」：**不會開第二個**，原視窗到最前面並切到要的畫面。
+- [ ] 把小視窗最小化，再從 side panel 按「回放」：視窗還原。
+- [ ] 移動、調整大小 → 關掉 → 再開：位置和大小相同。**請特別確認 macOS 上「只移動、不改大小」也會記住**（若不會，記下來，要在頁面加補記）。
+- [ ] 有外接螢幕時：把小視窗拖到外接螢幕後關掉、拔掉外接螢幕再開 → 回到主螢幕預設位置。
+- [ ] 在全部錄製輸入搜尋、選篩選條件、往下捲 → 點某段回放 → 按左上「← 全部錄製」：篩選和捲動位置都還在。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（任務 15，假的 chrome API）
+- [ ] 錄製中，從小選單按「回放目前錄到的內容」：錄製變暫停（膠囊顯示暫停中）；按「← 全部錄製」→ 繼續；再進回放後直接關掉小視窗 → 繼續錄製。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（關窗後繼續）
+- [ ] 小視窗開著時到 `chrome://serviceworker-internals` 把 StepTrace 的 service worker 按 Stop，再從 side panel 開管理 → 仍然重用同一個視窗。
+
+## 8. 回放
+
+- [ ] 播放時每次點擊都有藍色加白外圈的漣漪。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（樣式生效；請用眼睛確認淺色、深色網頁都看得到）
+- [ ] 播到角色、情境、動作、重設時，畫面右上角跳出提示約 3 秒，最多同時 3 則。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 進度條上有色點（換頁深藍、角色／情境淺藍、動作／重設灰）。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 從開頭拖動進度條到後面：放開後**不會**一次跳出一串提示。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（任務 10）
+- [ ] 右側計時點（列表、路線）點一下就跳到那個時間，該列標示目前位置。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 視窗縮小、放大：播放畫面等比縮放，不被裁掉。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（任務 10）
+- [ ] 速度 1×／2×／4×、略過閒置都可以切換。
+- [ ] 回放頁「下載 JSON」「刪除」可用；刪除有確認。
+
+## 8b. 回放方式：小視窗／網頁上（任務 17）
+
+預設是「小視窗」（[第 8 節](#8-回放)）。切到「網頁上」時，播放器蓋滿目前分頁、1:1 播放。
+
+:badge[已自動驗證]{variant="success" size="sm" icon="check"}（`notes/17-screens/17-e2e-result.json`，54/54；截圖 `notes/17-screens/`）：
+
+- [ ] 網頁上回放：外圍海軍藍細框、上方「StepTrace 回放中 · 不能操作這個畫面」、底部墨色控制列（播放／暫停、時間、帶事件點的進度條、計時點、改用小視窗、離開回放）；事件提示出現。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 回放時點擊、打字、滾輪都不會傳到網頁；Esc（或「離開回放」）離開後網頁內容、捲動位置、焦點、輸入框內容都和回放前一樣。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 鍵盤：Tab 依序 播放 → 進度條 → 計時點 → 改用小視窗 → 離開回放；進度條左右鍵 ±5 秒；計時點清單上下鍵、點一下跳轉；Esc 先關清單再離開。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 錄製時的視窗大小和目前不同時等比縮小、置中留邊。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 「改用小視窗」從目前時間接著在小視窗播；小視窗頂部「改在網頁上播」從目前時間接著在網頁上播。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] `chrome://` 頁面、CSP `sandbox` 的網頁：自動改用小視窗並在小視窗說明原因。CSP `default-src 'none'` 的網頁照樣能在網頁上播。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 錄製中回放錄製中的那段（兩種方式）：先暫停錄製；在被錄的分頁上網頁上回放時膠囊暫時隱藏；離開後繼續錄製、膠囊恢復；錄製檔裡沒有回放畫面的任何內容。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 播放速度（2026-12-01 追加）：控制列進度條右邊有「1× 2× 4×」；選 2× 時播放時間前進約兩倍，暫停後繼續、跳轉後仍維持；`>` 加快、`<` 放慢；「改用小視窗」後小視窗回放頁也是同一個速度，小視窗「改在網頁上播」時速度也帶過去；視窗很窄時速度切換收起來，播放、時間、進度條、離開仍在。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（`notes/17-screens/17-speed-e2e-result.json`，15/15）
+- [ ] 控制列收起與固定（2026-12-01 追加）：播放中滑鼠離開控制列 2 秒後收起、底部留海軍藍標籤（時間隨播放更新）；暫停、拖動進度條、計時點清單打開、鍵盤在控制列裡操作時不收；滑鼠移到標籤、點標籤、Tab 到標籤按 Enter 展開；「收起」按鈕與 H 收起／展開（收起時 Tab 只在標籤上）；「固定」打開後不自動收起並記住；收起後原本控制列的位置不再擋住回放畫面；減少動態效果時沒有轉場。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（`notes/17-screens/17-collapse-e2e-result.json`，24/24）
+
+:badge[要手動確認]{variant="warning" size="sm" icon="flag"}：
+
+1. [ ] **1.** **真的 side panel 與工具列小選單**：切到「網頁上」後按回放（最近的錄製、計時點、小選單「回放目前錄到的內容」），播放器蓋在目前分頁。
+2. [ ] **2.** **從全部錄製小視窗（真的 popup 視窗）按回放**：蓋在主瀏覽器視窗的目前分頁，**主瀏覽器視窗被帶到最前面**（macOS 的視窗焦點 headless 看不出來）。
+3. [ ] **3.** **實際網站**：GitHub（CSP、SPA）、公司內部系統；網頁本身在全螢幕或開著 `<dialog>` 時覆蓋層仍在最上層；外接螢幕、瀏覽器縮放（⌘＋／⌘－）不是 100% 時 1:1 與置中是否正確。
+4. [ ] **4.** **很長的錄製**（數十 MB，例如[第 11 節](#11-容量提醒)的 60 MB 檔）在網頁上回放的讀取時間可以接受。
+5. [ ] **5.** **螢幕閱讀器**（VoiceOver）：覆蓋層念成對話框，控制列、播放鈕、進度條、計時點清單念得出來。
+6. [ ] **6.** **播放速度**：在真的網站上用 2×、4× 看一段有很多動作的錄製，畫面、游標、點擊漣漪、事件提示跟得上；VoiceOver 念得出「播放速度」群組與目前選的倍數；按 `>`／`<`（中文輸入法開著時也試一次）會切換速度。
+7. [ ] **7.** **控制列收起與固定**：真的網站上播放一段，滑鼠移開控制列約 2 秒後控制列滑下去收起，底部中間只剩海軍藍小標籤（▲、時間、小進度條、「控制列」），回放畫面底部的內容看得到；滑鼠移到標籤上就展開；按 H 收起／展開；「固定」打開後播放時不再自動收起，關掉 Chrome 再開、下次回放仍是固定；系統「減少動態效果」打開時直接切換、沒有滑動；VoiceOver 念出標籤的「展開控制列，目前…」。
+
+:::note{title="已知限制（不用測）"}
+網頁在 window／document 上註冊的捕獲階段事件處理器仍收得到覆蓋層上的鍵盤滑鼠事件；網頁上的計時點清單只有列表、沒有路線。
+:::
+
+## 9. 管理全部錄製、匯出、匯入、刪除
+
+- [ ] 標題下方的海軍藍摘要計時板（2026-12-01）：錄製段數（小字「本機 N · 匯入 N」）、總長度（秒／分／小時）、容量（MB）；右側最近 14 天每天一根長條，今天白色、有錄製淺藍、沒錄的日子淡白底線，右上「今天 N 段」。滑鼠移到長條或用 Tab 聚焦時出現「MM/DD · N 段」。輸入搜尋或篩選時數字不變；匯入、刪除、停止錄製後立刻更新；錄製中的那段不算進去；過了午夜（或改系統日期）「今天」換成新的一天；回放畫面沒有這條。:badge[統計與截圖已自動驗證]{variant="success" size="sm" icon="check"}（任務 11）
+- [ ] 頂部「回放方式：小視窗 | 網頁上」切換鈕和右側「匯入錄製檔」「全部匯出」兩個按鈕**在同一水平線、垂直置中**；視窗拉窄時也不錯位。
+- [ ] 搜尋名稱、依功能／角色／來源篩選可以疊加；沒有資料的欄位顯示「未記錄」。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（任務 11）
+- [ ] 依日期分組（今天、11/29…），新的在上面；錄製中的那一段在最上面，不能勾選、不能下載。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 表頭勾選框只選目前篩選出來的錄製；「匯出所選（zip）」只含勾選的；「刪除所選」先確認並提醒無法復原。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（任務 11）
+- [ ] 單段下載的檔名：`<專案>-<操作情境>-<yyyyMMdd-HHmm>.json`，不能用的字元換成 `-`，中文保留。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 「全部匯出」zip 檔名：`<專案>-錄製-<時間>.zip`；多個專案時是「多個專案」；同名檔加 `-2`。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 一次選多個 JSON＋zip 匯入；把檔案拖到匯入區（經過時有「放開就匯入」）。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 再匯入同一個檔（包括自己下載的）：顯示「N 段已在清單裡」，不會重複加入。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 匯入壞掉的檔：一行摘要，點「看細節」列出哪個檔、為什麼。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] rrweb 版本不同的檔：仍然加入，並有版本提醒。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（任務 10、11）
+- [ ] 刪除前有確認對話框，預設焦點在「取消」。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 每一列最右邊的刪除（垃圾桶）：平常隱藏，滑過那列或 Tab 到時出現；點了出現「刪除『名稱』？」、提醒無法復原，「先下載」下載這段的 JSON、「取消」、「刪除」。刪除後清單、摘要計時板、容量提醒立刻更新；這列原本被勾選的話批次列的段數跟著少；焦點移到下一列的刪除按鈕（刪的是最後一列就移到上一列，全刪光就到搜尋框）；錄製中的那一列沒有刪除按鈕。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（任務 11）
+
+## 9b. 編輯錄製（情境名稱與角色，任務 18）
+
+已存好的錄製可以改「操作情境名稱」和「開始錄製時的角色」。
+
+:badge[要手動確認]{variant="warning" size="sm" icon="flag"}：
+
+1. [ ] **1.** **對話框的文字與版面**：標題「編輯錄製」、號碼牌、專案、開始時間、長度；角色欄標籤「開始錄製時的角色（選填）」與說明文字；「錄製中出現的角色」說明區的用詞「開始時填的 · 會跟著改」「網頁送的 · 不會改」看得懂。
+2. [ ] **2.** **鉛筆好不好找**：全部錄製每一列的鉛筆平常隱藏，只在滑過那列或用 Tab 聚焦時出現，請確認找得到。
+3. [ ] **3.** **回放頁儲存後**：停在原本的時間點、不自動播放，是否符合預期。
+4. [ ] **4.** **真實網站**：用會透過橋接送角色的網頁（例如[第 13 節](#13-實錄trendmile-crm)的 TrendMile CRM，在 console 送 `role`／`page`）錄一段，開始時填一個角色，再編輯改成別的角色 → 回放與下載的 JSON 裡，網頁送的角色沒有被改，只有開始時填的角色被改。
+
+:badge[已自動驗證]{variant="success" size="sm" icon="check"}（`notes/18-screens/18-e2e-result.json`，24/24；截圖 `notes/18-screens/`）：
+
+- [ ] **入口**：全部錄製每一列操作有鉛筆（和回放、下載一起，滑過或鍵盤聚焦時顯示）；回放頁標題旁有鉛筆；匯入的錄製也有；**錄製中的那一段在清單和回放頁都沒有鉛筆**；side panel 最近的錄製不放。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] **名稱必填**：清空名稱時「儲存」`aria-disabled`、下方說明，點了不存並把焦點移回名稱（同開始錄製按鈕）。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] **角色欄位**：同開始錄製的下拉選單＋角色標籤，選項是這段錄製起始網域記住的角色；角色選單開著時 Esc 只關選單、不關對話框。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] **說明區分類**：開始時填的角色標「開始時填的 · 會跟著改」，網頁送的標「網頁送的 · 不會改」；改了角色時顯示「員工 → 人資」，清空時顯示改成「未記錄」。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] **改名提醒**：改了名稱時顯示「改了名稱後，原本匯出的檔案再匯入時不會被判斷為重複（重複判斷用的是開始時間＋名稱）。」:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] **改完的資料**：
+  - 清單的名稱與角色欄立刻更新；回放頁標題、計時點、事件提示更新。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+  - 錄製檔裡所有 `recording-start`（含接續的）與 `recording-stop` 的 `name` 是新名稱；`recording-start.role` 是新角色（清空時沒有這個欄位）；自動寫入的 `page` 的 `role` 改成新角色（清空時「未記錄」）；事件數、時間、順序不變。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+  - 下載的檔名和內容都是新名稱與角色。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+  - 全部錄製的「角色」篩選選項更新（出現新角色、舊角色消失）；新角色記到起始網域並排最前面。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+  - **舊的匯出檔再匯入不算重複**：改名前下載的 JSON 再匯入會加入一段。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] **網頁送的角色不被改**：網頁透過橋接送的 `page`（角色「主管」）與之後同網域的頁面，改角色、清空角色後仍是「主管」。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+
+:::note{title="已知行為（不用測）" collapsible}
+錄製檔沒有欄位標明 `page` 是誰寫的，StepTrace 用寫入規則推論。網頁在某個網域**第一次**送的 `page` 剛好 feature＝網域、role＝開始時角色、沒帶其他欄位時，會被當成自動寫入一起改（值本來就和開始時角色相同，主 session 決定接受、不改錄製檔格式）。說明區也照同一套推論顯示。同一段在兩個視窗同時編輯時，後存的蓋過先存的（不會壞檔）。
+:::
+
+## 9c. 依網域顯示錄製（任務 19）
+
+錄製依「開始錄製時的網域」（含 port）歸屬；side panel、小選單、全部錄製依目前分頁的網域呈現。「功能」只計網頁真正送的 feature。
+
+:badge[要手動確認]{variant="warning" size="sm" icon="flag"}：
+
+1. [ ] **1.** **真的 side panel**：在 A 網站錄一段，切到 B 網站的分頁 → side panel「最近的錄製」立刻變成「這個網域 0」與空狀態（「這個網域還沒有錄製」、其他網域共有幾段、「看全部錄製」）；切回 A 的分頁立刻列出 A 的錄製。（headless 用一般分頁開 sidepanel.html 驗證過，真的 side panel 要手動看切分頁時的即時更新。）
+2. [ ] **2.** **頁籤外觀**：「這個網域 N | 全部 N」選中的海軍藍加底線、未選灰字；「全部」時每列小字最後的網域是藍色、太長時截斷；空狀態的文字與「看全部錄製」好不好懂。
+3. [ ] **3.** **記住頁籤**：選「全部」後關掉 side panel 再打開仍是「全部」；另一個視窗的 side panel 也跟著（同一份偏好）。
+4. [ ] **4.** **鍵盤**：Tab 到頁籤，左右鍵（以及 Home、End）切換；只有選中的頁籤在 Tab 順序裡。
+5. [ ] **5.** **真的工具列小選單**：底部「這個網域最近：\<名稱> · \<日期>」，沒有時「這個網域還沒有錄製」，右邊仍是全部的總容量；「管理全部錄製」右側「這個網域 N · 全部 N」放得下（300px 寬）。在 `chrome://` 頁面打開小選單時，底部是「目前分頁沒有網域」。
+6. [ ] **6.** **打開全部錄製帶入網域**：從 B 網站的小選單「管理全部錄製」打開 → 網域篩選是 B；小視窗開著時，從 A 網站的 side panel「管理全部錄製」或標題列「全部錄製」→ 同一個小視窗換成 A，搜尋文字與其他篩選不變；從回放「← 全部錄製」返回時不改篩選。（headless 驗證過，真的視窗要再看一次。）
+7. [ ] **7.** **膠囊「開啟 StepTrace」**：停止錄製後膠囊的「開啟 StepTrace」打開全部錄製，網域篩選是那一頁的網域。
+8. [ ] **8.** **網域篩選的外觀**：選了網域時觸發鈕海軍藍底字、右邊接 ✕；選單列出所有網域與段數（段數多的在前，未知網域最後、灰字）；結果列「顯示 N / 全部 N 段 · 看全部網域」。
+9. [ ] **9.** **功能欄位**：一般網站的錄製沒有「功能」篩選；用 wireframe（或[第 12 節](#12-和參考實作wireframe-的-tweaks-錄製工具互通)的參考實作）錄一段送了 feature 的 → 篩選出現、只列真正的功能（不會出現網域），功能以「功能 leave、approval」小字顯示在名稱下方。表格原本的「功能」欄改成「網域」欄。
+10. [ ] **10.** **舊錄製**：用任務 19 之前的版本錄過的錄製，更新後第一次打開清單就有網域（讀一次事件補上）；錄製很多時第一次打開會不會明顯變慢。
+
+:badge[已自動驗證]{variant="success" size="sm" icon="check"}（`notes/19-screens/19-domain-result.json`，17/17；截圖 `notes/19-screens/`；單元測試 `src/lib/recording/domain.test.ts`、`src/lib/storage/domain.test.ts`、`src/lib/ui/domain.test.ts`、`model.test.ts`、`transfer.test.ts`、`manager.test.ts`）：
+
+- [ ] 存檔時寫入 `host`（含 port）；舊錄製讀清單時補上並回寫，之後不再讀事件。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 匯入：參考實作格式（page 沒有 url）依 Meta 的 href 補上網域；連 Meta 都沒有的是「未知網域」。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] side panel：B 網域預設「這個網域」、看不到 A 的錄製、空狀態切到全部；回到 A 看得到；重新載入記得頁籤；左右鍵切換。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 小選單（B）底部與「這個網域 0 · 全部 2」；（A）「這個網域最近：…」。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 從 B 的小選單打開全部錄製是 B；已開著的視窗從 A 的 side panel 打開換成 A、搜尋文字不變；膠囊「開啟 StepTrace」帶入網域。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 網域選單段數、未知網域；✕（鍵盤 Enter）與「看全部網域」清除；摘要計時板不受篩選影響。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 一般網站的錄製沒有功能篩選；wireframe 的錄製可以依功能篩，功能顯示在名稱下方；表格是「網域」欄。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+
+## 9d. 取消錄製（任務 20）
+
+錄製中可以直接捨棄：不存檔、事件全部刪掉，各介面回到待命。三個入口都要先確認，確認時錄製不中斷。
+
+:badge[要手動確認]{variant="warning" size="sm" icon="flag"}：
+
+1. [ ] **1.** **真的 side panel**：錄製中「停止並存檔／回放目前」下方是低調的灰字「取消錄製（不存檔）」，不會搶主要按鈕的注意力；按下後原地出現紅色確認區「捨棄這段錄製？已錄 03:15 的內容不會存檔，也無法復原。」［捨棄錄製］（紅）［繼續錄製］，時間每秒跟著跑。按「繼續錄製」或 Esc 回到原樣、錄製繼續。
+2. [ ] **2.** **真的工具列小選單**（300px 寬）：「停止並存檔」下方同樣的文字按鈕與確認區，文字換行後仍好讀、不會撐出捲軸太多。
+3. [ ] **3.** **膠囊外觀**：「錄製中 時間 ｜ 停止 收合 ｜ 垃圾桶 拖曳把手」，垃圾桶和停止之間有分隔線、看起來不像「關閉膠囊」；滑過或 Tab 到垃圾桶變紅、出現提示「取消錄製（不存檔）」。
+4. [ ] **4.** **膠囊確認**：按垃圾桶後膠囊原地變成「● 捨棄這段錄製？ 03:15 ［捨棄］［返回］」，焦點在「返回」（按 Enter 等於返回）；Esc 返回；放著 5 秒不動自動返回（滑鼠停在膠囊上時會等移開）；沒有倒數細線。四個角落（特別是左上、左下）確認時膠囊變寬也不會超出畫面。
+5. [ ] **5.** **膠囊捨棄**：按「捨棄」→「已捨棄，這段沒有存檔」3 秒後消失，沒有「開啟 StepTrace」。收合成小圓點時沒有垃圾桶，要先展開。
+6. [ ] **6.** **螢幕閱讀器**（VoiceOver）：垃圾桶唸「取消錄製（不存檔）」；確認時唸出「捨棄這段錄製？已錄 … 的內容不會存檔，也無法復原。」；捨棄後唸出「已捨棄，這段沒有存檔」。
+7. [ ] **7.** **捨棄的結果**：side panel 最近的錄製、全部錄製小視窗、容量都沒有這段；工具列圖示從金橘回到平常；`chrome://extensions` 的 service worker 檢查 IndexedDB `steptrace` 的 `events` 沒有這段的 recordingId。
+8. [ ] **8.** **同時開著確認**：side panel 和膠囊都打開確認，從其中一處捨棄 → 另一處跟著回到待命（膠囊顯示「已捨棄」）；只按其中一處的「繼續錄製／返回」不影響另一處。
+9. [ ] **9.** **暫停中取消**：按「回放目前」（小視窗或網頁上）讓錄製暫停，在 side panel 或小選單取消 → 關掉回放後不會再開始錄，膠囊不會再出現。
+10. [ ] **10.** **真實休眠**：錄製中不動網頁超過 1 分鐘（service worker 自己休眠），再從膠囊取消 → 沒有殘留、圖示回到平常。
+
+:badge[已自動驗證]{variant="success" size="sm" icon="check"}（`notes/20-cancel-e2e.mjs`，29/29；截圖 `notes/20-screens/`；單元測試 `src/lib/background/cancel.test.ts`、`src/lib/content/content.test.ts`「discarded」、`src/lib/content/capsule.test.ts`、`src/components/steptrace/cancel.test.tsx`）：
+
+- [ ] 膠囊：按鈕順序、垃圾桶滑過變紅與提示、確認文字、焦點在返回、Esc／返回／5 秒逾時都返回且錄製不中斷、收合時沒有垃圾桶、捨棄後提示 3 秒消失。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] side panel：確認區文字、焦點在繼續錄製、時間跟著更新、Esc／繼續錄製不影響錄製、捨棄後回到待命，原本在確認中的膠囊跟著顯示「已捨棄」。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 小選單：繼續錄製不影響、捨棄後回到待命。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 捨棄後 IndexedDB 回到取消前（清單、事件）、storage.session 沒有錄製狀態與暫存事件、工具列提示回到「StepTrace」；既有的錄製不受影響。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 跨網域 iframe、同網域 iframe 都有錄到，取消後在網頁和 iframe 繼續操作不會寫回；換頁後取消沒有殘留。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 暫停中（回放目前）取消，之後離開回放、重新整理都不會繼續錄。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] service worker 重啟後取消：單元測試涵蓋「重啟後恢復的錄製取消」「取消到一半 service worker 被關掉」「重啟後帶舊 id 重新連線」。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（e2e 有用 CDP `ServiceWorker.stopAllWorkers` 試著停掉 worker，但沒有確認真的重啟，所以上面第 10 項還要手動看。）
+
+## 9e. 暫停錄製（任務 21）
+
+錄製中可以手動暫停、繼續，仍是同一段錄製。暫停時間不算長度，回放時跳過暫停的那段。回放造成的自動暫停也一樣（2026-12-01 使用者選 A）。
+
+:badge[要手動確認]{variant="warning" size="sm" icon="flag"}：
+
+1. [ ] **1.** **真的 side panel**：「停止並存檔」右邊是小的「暫停」，「回放目前」在下一列，「取消錄製（不存檔）」在最下面。按「暫停」→ 計時板變灰色「已暫停」、時間停住，按鈕變「繼續」（淺藍底、海軍藍框）；按「繼續」→ 時間從暫停前接著跑。
+2. [ ] **2.** **真的工具列小選單**：「停止並存檔」右邊同樣的「暫停／繼續」，300px 寬放得下。
+3. [ ] **3.** **膠囊**：「錄製中 時間 ｜ 暫停 停止 收合 ｜ 垃圾桶 把手」；按暫停 → 灰色「已暫停」、暫停鈕變成淺藍底的播放圖示（提示「繼續錄製」）；收合成小圓點時沒有暫停鈕，小圓點是灰色方塊。Tab 到暫停鈕按 Enter，焦點留在同一顆按鈕。
+4. [ ] **4.** **工具列圖示**：暫停時換回白色游標（提示「StepTrace：錄製已暫停」），繼續後換回金橘。
+5. [ ] **5.** **暫停中不錄**：暫停後在網頁打字、點擊、換頁、開新分頁操作，繼續後再操作一下、停止 → 回放沒有暫停期間的操作；繼續後的畫面是當下的畫面（換過頁就是新的那頁）。
+6. [ ] **6.** **長度與回放**：錄 1 分鐘、暫停 1 分鐘、再錄 30 秒 → 清單和回放頁的長度都是約 1:30；回放播到暫停處直接接下去，沒有空白、沒有快轉的感覺；計時點「暫停後繼續錄製」的時間、播放時的事件提示時間、點計時點跳過去的時間三者一致。網頁上回放也一樣。
+7. [ ] **7.** **手動暫停＋回放**：手動暫停後按「回放目前」，關掉回放（小視窗或網頁上）→ 仍是暫停，不會自動繼續。沒有手動暫停時，關掉回放就繼續錄（和以前一樣）。
+8. [ ] **8.** **回放造成的暫停中按「暫停」**：回放目前錄製時 side panel 按鈕顯示「暫停」，按下後變「繼續」，關掉回放仍維持暫停。
+9. [ ] **9.** **暫停中可用**：停止並存檔、回放目前、取消錄製都可以用；暫停中停止，長度算到暫停為止。
+10. [ ] **10.** **真實休眠**：手動暫停後不動超過 1 分鐘（service worker 休眠），再按繼續 → 正常接著錄，時間沒有把休眠的時間算進去。
+11. [ ] **11.** **參考實作**：下載這段的 JSON 匯入參考實作（[第 12 節](#12-和參考實作wireframe-的-tweaks-錄製工具互通)），可以回放；參考實作回放時會看到暫停那段空白（錄製檔保留真實時間戳，這是預期的）。
+
+:badge[已自動驗證]{variant="success" size="sm" icon="check"}（`notes/21-pause-e2e.mjs`，23/23；截圖 `notes/21-screens/`；單元測試 `src/lib/recording/pauses.test.ts`、`src/lib/background/pause.test.ts`、`src/lib/content/capsule.test.ts`）：
+
+- [ ] 膠囊按鈕順序、暫停後灰色「已暫停」與淺藍底播放鈕、收合時沒有暫停鈕。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 暫停中時間停住；操作、換頁、跨網域 iframe、其他分頁都不錄；繼續後從當下畫面接著錄、時間從暫停前接著算。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] side panel 版面（暫停 64px 在停止右邊、回放目前在下一列）、暫停中計時板灰色、「繼續」淺藍底海軍藍框；小選單同樣的按鈕。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 工具列提示在暫停時是「錄製已暫停」（白色圖示），繼續後是「錄製中」。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 手動暫停後回放、關掉回放仍暫停；回放造成的暫停中按「暫停」轉成手動。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 錄製檔：暫停寫 recording-stop、繼續寫 recording-start(resumed)；長度扣掉暫停；回放頁總長度＝扣掉暫停的長度，點計時點跳轉的時間一致。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 錄製檔匯入參考實作可以回放。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] service worker 重啟後恢復成手動暫停、時間停住、繼續後暫停時間不算；暫停中停止、取消正確。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（單元測試）
+
+## 10. service worker 休眠與分頁關閉
+
+- [ ] 錄製中**不動網頁超過 1 分鐘**（讓 service worker 自己休眠），再操作一下、停止 → 回放休眠後的操作有錄到，沒有多一次「重新載入」。
+- [ ] 錄製中在 `chrome://serviceworker-internals` 對 StepTrace 按 Stop，再操作 → 有錄到。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（任務 05）
+- [ ] 錄製中直接**關掉起始分頁** → 錄製自動停止並存進清單。:badge[已自動驗證]{variant="success" size="sm" icon="check"}
+- [ ] 錄製中把整個 Chrome 關掉再打開：不會出現卡住的「錄製中」狀態（那段沒存檔的錄製會遺失，這是已知限制）。
+
+## 11. 容量提醒
+
+- [ ] 總容量超過 100 MB 時，side panel 與全部錄製頁出現提醒；按「知道了」後消失；刪掉一些讓容量降回去，再超過時又出現。:badge[已自動驗證]{variant="success" size="sm" icon="check"}（任務 09、11 用假資料）
+  - 手動做法：匯入兩次不同的大檔（可以用:ref[共用筆記資料夾]{id="accept.notes-dir"}的 `13-perf.mjs` 產生的 60 MB 檔，改名稱後再產生一個）。
+
+## 12. 和參考實作（wireframe 的 Tweaks 錄製工具）互通
+
+:badge[已自動驗證]{variant="success" size="sm" icon="check"}（真的跑了 `ai-agent-rulesync/wireframe` 的建置產出）：StepTrace 的 JSON 和 zip 匯入 Tweaks 後名稱、匯入標記、功能／角色欄、事件清單都正確，回放正常；Tweaks 錄的 JSON 和 zip 匯入 StepTrace 後回放正常、計時點與提示正確；參考實作的時間軸腳本 `timeline.mjs` 能讀 StepTrace 的錄製檔。
+
+- [ ] （選做）在 wireframe 專案 `npm run dev`，從 Tweaks 下載一段，拖進 StepTrace 的匯入區回放；反過來把 StepTrace 下載的 JSON 匯入 Tweaks 回放。
+
+## 13. 實錄：TrendMile CRM
+
+用真實專案完整錄一段，確認 AI 拿到的錄製檔可用。
+
+1. [ ] **1.** 啟動前端假資料模式（不用資料庫）：
+
+   ```bash title="終端機"
+   cd ~/Projects/個人測試/trendmile-crm && npm run web:dev:mock
+   ```
+
+   打開 `http://localhost:5173`（啟動後才開的分頁，不用重新整理）。
+2. [ ] **2.** 小選單輸入名稱（例如「業務新增客戶後建立商機」），專案顯示 `localhost:5173`；到 side panel 把專案改成「TrendMile CRM」再開始。
+3. [ ] **3.** 實際操作：登入（選 admin）、切幾個頁面、開一個對話框、在表單打字、送出、遇到一次欄位錯誤、重新整理一次。
+4. [ ] **4.** **橋接事件**：TrendMile CRM 目前沒有送事件的程式。可以先在網頁的 DevTools console 手動送，確認會出現在計時點與回放提示：
+
+   ```js title="DevTools console"
+   const trace = (tag, payload) => window.postMessage({ source: "rrweb-recorder", tag, payload }, "*");
+   trace("page", { feature: "customers", role: "業務", page: "客戶列表" });
+   trace("scenario", { label: "新客戶" });
+   trace("action", { label: "建立商機" });
+   trace("role", { from: "業務", to: "主管" });
+   trace("reset");
+   ```
+
+   - 預期：side panel 計時點多出「頁面：客戶列表」「情境：新客戶」「動作：建立商機」「切換角色：業務 → 主管」「重設資料」。
+   - 要讓網頁自動送，照 [bridge.mdx](./bridge.mdx) 加一個 `trace()` 函式，在換頁（router 的 location 變化）與重要動作時呼叫。**網頁在頁面剛載入時同步送的訊息會收不到**（content script 是 `document_end`），React 的 `useEffect` 裡送沒有問題；請確認換頁後第一則 `page` 有出現。
+   - 建議每則 `scenario`／`action`／`reset` 也帶 `role`、`feature`、`page`，參考實作的時間軸腳本會用它們寫「觸發時的角色：…，在 …」，沒帶時顯示「未記錄角色，在 ?」。
+5. [ ] **5.** 停止 → 回放：畫面正常、輸入是 `*`、提示與計時點正確、沒有膠囊。
+6. [ ] **6.** 下載 JSON，用參考實作的時間軸腳本看 AI 會讀到什麼：
+
+   ```bash title="終端機"
+   node ~/Projects/個人測試/ai-agent-rulesync/.rulesync/skills/feature-acceptance/scripts/timeline.mjs ~/Downloads/<下載的檔名>.json
+   ```
+
+   - 預期：開頭有操作情境、專案、rrweb 2.2.2、長度；每次換頁有「[頁面]」、每次載入有「[重新載入，繼續錄製]」，點擊與輸入都列出（輸入是 `*`）。
+7. [ ] **7.** 錄製中操作時網頁沒有明顯延遲（捲動、打字、開對話框）。
+
+## 14. 效能
+
+:badge[已自動驗證]{variant="success" size="sm" icon="check"}（數字見任務 13 紀錄）：自動操作一個持續更新的後台頁面錄 10 分鐘，網頁事件迴圈沒有明顯延遲、IndexedDB 寫入跟得上；60 MB 的錄製檔可以匯入並回放、跳轉。
+
+- [ ] 在自己常用的網站錄 10 分鐘以上的實際操作：網頁沒有卡頓；停止很快；回放可以載入。
+
+## 15. 交給同事安裝
+
+- [ ] `npm run build` 後把 `.output/chrome-mv3/` 整個資料夾壓縮給同事（或 `npm run zip`，產生 `.output/steptrace-0.1.0-chrome.zip`，解壓後載入）。
+- [ ] 同事照[第 0 節](#0-準備)「載入未封裝項目」安裝，能開始錄製、回放、下載。
+- [ ] 提醒同事：更新版本時在 `chrome://extensions` 按重新載入（錄製清單保留在擴充功能自己的 IndexedDB，**移除擴充功能會刪掉所有錄製**，移除前先「全部匯出」）。
+
+## 16. 之後上架商店要準備的說明
+
+- **為什麼需要 `<all_urls>`**：同一段錄製要在起始分頁裡跨頁、跨網域接續，每載入一個新頁面都要自動注入並重新開始錄製，跨網域 iframe 也要注入。`activeTab` 的授權只在使用者點擊擴充功能的當下、當下那個網域有效，換頁或換網域就失效，所以無法使用。
+- **content script 平常做什麼**：在每個頁面只監聽，不啟動 rrweb、不讀取也不傳送任何資料；只有使用者按下開始錄製的那個分頁才會錄。
+- **隱私說明**：
+  - 錄製檔只存在使用者自己電腦上這個擴充功能的 IndexedDB，不上傳到任何伺服器；只有使用者自己按下載或匯出才會產生檔案。
+  - 密碼一律遮罩；其他輸入預設遮罩，使用者可以在開始前取消。
+  - 只錄使用者按下開始的那個分頁，其他分頁、起始分頁開出的新分頁都不錄。
+  - 錄製中網頁可以透過 `postMessage` 寫入自訂事件（限白名單、每則 10 KB 以內），沒在錄製時忽略。
+- 權限清單：`storage`、`sidePanel`、`tabs`（判斷起始分頁、偵測分頁關閉）、`unlimitedStorage`（錄製檔可能超過預設配額）、`scripting`（使用者選「網頁上」回放時，把播放器注入目前分頁）、host `<all_urls>`。
+- 「網頁上」回放只在使用者按下回放時注入目前分頁，播放器放在 Shadow DOM，不讀取網頁內容、不改網頁狀態，離開後移除。

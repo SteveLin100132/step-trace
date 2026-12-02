@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" width="1520" height="480" font-family="-apple-system, 'PingFang TC', 'Microsoft JhengHei', sans-serif">
+  <rect x="0.5" y="0.5" width="759" height="239" rx="8" fill="#ffffff" stroke="#e1e6ee"/>
+  <!-- 錄製檔 -->
+  <g>
+    <path d="M 60 70 L 150 70 L 172 92 L 172 180 L 60 180 Z" fill="#1b4f9c"/>
+    <path d="M 150 70 L 150 92 L 172 92" fill="none" stroke="#7ba6da" stroke-width="1.5"/>
+    <line x1="76" y1="110" x2="150" y2="110" stroke="#adc8e8" stroke-width="2"/>
+    <line x1="76" y1="126" x2="140" y2="126" stroke="#adc8e8" stroke-width="2"/>
+    <line x1="76" y1="142" x2="150" y2="142" stroke="#adc8e8" stroke-width="2"/>
+    <line x1="76" y1="158" x2="124" y2="158" stroke="#adc8e8" stroke-width="2"/>
+    <text x="116" y="210" font-size="13" font-weight="600" fill="#161c28" text-anchor="middle">一份紀錄</text>
+  </g>
+  <!-- 連線 -->
+  <g fill="none" stroke="#7ba6da" stroke-width="1.5">
+    <path d="M 180 125 C 260 125, 270 55, 350 55"/>
+    <path d="M 180 125 L 350 125"/>
+    <path d="M 180 125 C 260 125, 270 195, 350 195"/>
+  </g>
+  <g fill="#7ba6da">
+    <path d="M 350 50 L 360 55 L 350 60 Z"/>
+    <path d="M 350 120 L 360 125 L 350 130 Z"/>
+    <path d="M 350 190 L 360 195 L 350 200 Z"/>
+  </g>
+  <!-- 三種讀者 -->
+  <g>
+    <rect x="368.5" y="30.5" width="350" height="49" rx="6" fill="#eef4fb" stroke="#7ba6da"/>
+    <text x="386" y="52" font-size="14" font-weight="600" fill="#1b4f9c">人看得懂</text>
+    <text x="386" y="70" font-size="11" fill="#6c798e">回放看得到游標和點擊，計時點一點就跳到那一刻</text>
+  </g>
+  <g>
+    <rect x="368.5" y="100.5" width="350" height="49" rx="6" fill="#ffffff" stroke="#cbd3df"/>
+    <text x="386" y="122" font-size="14" font-weight="600" fill="#161c28">AI 也讀得懂</text>
+    <text x="386" y="140" font-size="11" fill="#6c798e">固定格式的自訂事件，轉成操作時間軸，對照規格</text>
+  </g>
+  <g>
+    <rect x="368.5" y="170.5" width="350" height="49" rx="6" fill="#ffffff" stroke="#cbd3df"/>
+    <text x="386" y="192" font-size="14" font-weight="600" fill="#161c28">系統也能重播</text>
+    <text x="386" y="210" font-size="11" fill="#6c798e">開放格式，各系統可以自己實作回放</text>
+  </g>
+</svg>

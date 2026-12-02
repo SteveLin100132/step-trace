@@ -1,0 +1,243 @@
+---
+title: StepTrace 網頁自訂事件橋接
+description: 給網頁開發者：用 window.postMessage 把角色、情境、動作和目前頁面送進 StepTrace 的錄製檔。
+tags: [steptrace, bridge, postmessage, 自訂事件]
+category: 整合
+createdAt: "2026-12-02"
+updatedAt: "2026-12-02"
+---
+
+給網頁開發者看的說明：讓你的網頁在 StepTrace 錄製時，主動送出「現在是誰、在做什麼情境、按了什麼、在哪個功能頁」，寫進錄製檔。AI 讀錄製檔產生驗收文件時，靠這些事件知道每個操作的意義。
+
+:::note{title="不送也能錄"}
+網頁不送也可以錄，只是錄製檔裡只有畫面操作和自動記下的換頁，沒有角色、情境和動作。
+:::
+
+![網頁在頂層 window 用 postMessage 送出事件，StepTrace 的 content script 依序檢查來源、source、tag、大小、必要欄位與錄製狀態，合格的寫進錄製檔，供回放與 AI 產生驗收文件使用；iframe 送的和不合格的直接忽略](./assets/illustrations/bridge-overview.svg)
+
+## 怎麼送
+
+```js title="一行送出"
+window.postMessage({ source: "rrweb-recorder", tag: "action", payload: { label: "送出申請" } }, "*");
+```
+
+拆開來看每個部分：
+
+:::annotate
+```js title="拆開來看"
+window.postMessage( // (1)!
+  {
+    source: "rrweb-recorder", // (2)!
+    tag: "action", // (3)!
+    payload: { label: "送出申請" }, // (4)!
+  },
+  "*",
+);
+```
+
+1. 用 `window.postMessage` 送給**自己這個頁面**（`window`，不是 `parent` 或 `top`）。不用先檢查有沒有裝 StepTrace、有沒有在錄製：沒在錄製時訊息直接被忽略，網頁也不會收到任何回應。
+2. `source` 固定是 `"rrweb-recorder"`。
+3. 事件種類，只能是 [可以送的事件](#可以送的事件) 表格裡的 tag，大小寫要一樣。
+4. 各 tag 的必要欄位見下表；其他欄位照原樣保留。
+:::
+
+建議包一個小函式：
+
+```js title="trace.js" {2-4}
+/** 送自訂事件給 StepTrace（沒在錄製時什麼都不會發生） */
+function trace(tag, payload) {
+  window.postMessage({ source: "rrweb-recorder", tag, payload }, "*");
+}
+
+trace("scenario", { label: "請假三天" });
+trace("role", { from: "員工", to: "主管" });
+trace("action", { label: "送出申請" });
+trace("reset");
+trace("page", { feature: "LV-01", role: "主管", page: "請假單" });
+```
+
+## 可以送的事件
+
+| tag | payload 必要欄位 | 什麼時候送 | 回放時顯示 |
+|---|---|---|---|
+| `role` | `from`、`to`（字串） | 切換角色（例如從員工切成主管） | 切換角色：員工 → 主管 |
+| `scenario` | `label`（字串） | 開始一個操作情境 | 情境：請假三天 |
+| `action` | `label`（字串） | 使用者完成一個有意義的動作 | 動作：送出申請 |
+| `reset` | 不需要（可以不帶 payload） | 重設示範資料 | 重設資料 |
+| `page` | `feature`、`role`、`page`（字串），`denied`（布林值，可省略） | 換頁、切換功能或角色後，記下目前的位置 | 頁面：請假單（`denied: true` 時加「沒有權限」） |
+
+- 必要欄位缺少或型別不對（例如 `label` 是數字），整則訊息忽略。空字串可以。
+- **其他欄位照原樣保留**。例如參考實作的 wireframe 每個事件都多帶 `role`、`feature`、`page`，`scenario`／`action` 帶 `id`，錄出來和原本一樣。放什麼欄位前先看 :ref[隱私]{id="bridge.privacy"}。
+- payload 會先轉成 JSON：`undefined` 的欄位會不見，`Date` 會變成字串，函式、DOM 元素不能放。
+- `recording-start`、`recording-stop` 只由擴充功能自己寫，網頁送的會被忽略。
+
+下面可以直接試：選 tag、改欄位、切換各種情況，看送出的程式碼、:tip[content script]{content="StepTrace 注入到網頁裡、負責接收訊息的腳本"} 怎麼檢查，以及最後寫進錄製檔的樣子。
+
+{/* @ai-visualize
+id: bridge-event-playground
+type: free
+prompt: |
+  核心洞察：網頁只管送，StepTrace 依序檢查，合格才寫進錄製檔，不合格就直接忽略、不回應網頁。
+  互動：選 tag（role、scenario、action、reset、page，另有 recording-start、大小寫不同的 Action 當反例），編輯必要欄位；切換「欄位改成數字」「多帶 id」「page 也送 url、title」「沒在錄製」「從 iframe 送」「source 寫錯」；slider 在 payload 多塞中文字，看 UTF-8 位元組數逼近 10 KB。
+  圖形：三欄。左欄即時產生的 postMessage 程式碼；中欄檢查清單（同一頁的 window、source、tag、10 KB、必要欄位、錄製中），第一個不合格的標橘、之後的變灰；右欄合格時顯示寫進錄製檔的 payload（page 補上 url、title）與回放時顯示的文字，不合格時顯示忽略原因。
+  資料/數值：上限 10 KB（UTF-8，中文一個字 3 個位元組）；回放文字依事件表。
+caption: 選 tag、改欄位，看哪些情況會寫進錄製檔、哪些會被忽略
+status: generated
+*/}
+import GeneratedFrame from '@/components/GeneratedFrame.astro'
+import BridgeEventPlayground from '@notes/components/bridge-event-playground'
+
+<GeneratedFrame id="bridge-event-playground" type="free" prompt={"核心洞察：網頁只管送，StepTrace 依序檢查，合格才寫進錄製檔，不合格就直接忽略、不回應網頁。\n互動：選 tag（role、scenario、action、reset、page，另有 recording-start、大小寫不同的 Action 當反例），編輯必要欄位；切換「欄位改成數字」「多帶 id」「page 也送 url、title」「沒在錄製」「從 iframe 送」「source 寫錯」；slider 在 payload 多塞中文字，看 UTF-8 位元組數逼近 10 KB。\n圖形：三欄。左欄即時產生的 postMessage 程式碼；中欄檢查清單（同一頁的 window、source、tag、10 KB、必要欄位、錄製中），第一個不合格的標橘、之後的變灰；右欄合格時顯示寫進錄製檔的 payload（page 補上 url、title）與回放時顯示的文字，不合格時顯示忽略原因。\n資料/數值：上限 10 KB（UTF-8，中文一個字 3 個位元組）；回放文字依事件表。\n"} caption="選 tag、改欄位，看哪些情況會寫進錄製檔、哪些會被忽略">
+  <BridgeEventPlayground client:visible />
+</GeneratedFrame>
+
+### `page` 的欄位
+
+| 欄位 | 送不送 | 說明 |
+|---|---|---|
+| `feature` | :badge[必要]{variant="info" size="sm"} | 功能代號，例如 `LV-01`。管理頁的「功能」篩選用這個 |
+| `role` | :badge[必要]{variant="info" size="sm"} | 目前的角色，例如「主管」。管理頁的「角色」篩選用這個 |
+| `page` | :badge[必要]{variant="info" size="sm"} | 頁面名稱，事件清單和路線的站名 |
+| `denied` | :badge[可省略]{variant="neutral" size="sm"} | 目前的角色沒有權限看這頁時給 `true` |
+| `url`、`title` | :badge[不用送]{variant="warning" size="sm"} | **不用送**，擴充功能會補上目前的網址和 `document.title`（網頁送的會被換掉） |
+
+## `page` 和自動記錄的換頁
+
+StepTrace 本身也會在換頁時自動寫 `page`（整頁載入、`pushState`／`replaceState`、`popstate`、`hashchange`、標題改變），這種 `page` 的 `feature` 和 `role` 是這樣決定的：
+
+| 情況 | 自動記錄的 `feature` | 自動記錄的 `role` |
+|---|---|---|
+| **同一個網域**裡，網頁送過 `page` 或 `role` | 沿用網頁最後一次送的 `page` 的 `feature` | 沿用最後一次送的 `page` 的 `role`，或 `role` 事件的 `to` |
+| 網頁沒送過，或已經換到別的網域 | 網域（例如 `hr.example.com`） | 「未記錄」 |
+
+網頁送的 `page` 和自動記錄的會合併，同一次換頁不會出現兩站：
+
+::::::tabs
+:::::tab{label="先換網址，再送 page（建議）"}
+網頁送的 `page` 前後 300 ms 內，StepTrace 自動偵測到同一個網址的改變就不再寫，以網頁送的為準。標題晚一點才改也算在內。
+:::::
+:::::tab{label="換頁超過約 300 ms 才送"}
+自動記錄的 `page` 已經寫出，網頁送的照常寫。事件清單和路線會把功能、頁面名稱、網址都相同的 `page` 合成一站，不同就是新的一站。
+:::::
+:::::tab{label="先送 page 再換網址（不要這樣）"}
+:::danger{title="不要先送 page 再換網址"}
+送的時候補上的是舊網址，換網址後 StepTrace 會再自動記一筆新網址的 `page`。
+:::
+:::::
+::::::
+
+```js title="SPA 換頁" {2-3}
+// SPA 換頁：先換網址，再送 page
+router.push("/leave");
+trace("page", { feature: "LV-01", role: currentRole, page: "請假單" });
+```
+
+`url`、`title` 是收到訊息當下的值。如果標題是之後才改的，錄製檔裡的 `title` 會是舊的，但站名用的是你送的 `page`，不受影響。
+
+拖動網頁送 `page` 的時間，看三種順序各寫出幾筆、路線變成幾站：
+
+{/* @ai-visualize
+id: bridge-page-merge
+type: motion
+prompt: |
+  核心洞察：先換網址、300 ms 內送 page，同一次換頁只有一站；先送 page 再換網址，或拖太久才送，會多出自動記錄的那一筆。
+  互動：slider 調整網頁送 page 的時間（以網址改變為 0，-600 到 +1200 ms），另有三個快捷鍵（先換網址馬上送、超過 300 ms 才送、先送 page 再換網址）；勾選「同一個網域裡網頁送過 page」切換自動記錄的 feature／role，勾選「兩筆的功能、頁面名稱、網址都相同」決定是否合成一站。
+  圖形：橫向時間軸，0 處是網址改變（/home → /leave），橘點是網頁送 page，淺藍區塊是網頁 page 前後 300 ms；下方左欄列出寫進錄製檔的 page（來源、時間、feature、role、url），右欄顯示路線站數與說明，會多一站時標橘。
+  資料/數值：合併範圍 300 ms；網域沒送過時 feature 是 hr.example.com、role 是「未記錄」。
+caption: 網頁送 page 的時間點，決定同一次換頁是一站還是兩站
+status: generated
+*/}
+import BridgePageMerge from '@notes/components/bridge-page-merge'
+
+<GeneratedFrame id="bridge-page-merge" type="motion" prompt={"核心洞察：先換網址、300 ms 內送 page，同一次換頁只有一站；先送 page 再換網址，或拖太久才送，會多出自動記錄的那一筆。\n互動：slider 調整網頁送 page 的時間（以網址改變為 0，-600 到 +1200 ms），另有三個快捷鍵（先換網址馬上送、超過 300 ms 才送、先送 page 再換網址）；勾選「同一個網域裡網頁送過 page」切換自動記錄的 feature／role，勾選「兩筆的功能、頁面名稱、網址都相同」決定是否合成一站。\n圖形：橫向時間軸，0 處是網址改變（/home → /leave），橘點是網頁送 page，淺藍區塊是網頁 page 前後 300 ms；下方左欄列出寫進錄製檔的 page（來源、時間、feature、role、url），右欄顯示路線站數與說明，會多一站時標橘。\n資料/數值：合併範圍 300 ms；網域沒送過時 feature 是 hr.example.com、role 是「未記錄」。\n"} caption="網頁送 page 的時間點，決定同一次換頁是一站還是兩站">
+  <BridgePageMerge client:visible />
+</GeneratedFrame>
+
+## 頁面一載入就送的事件
+
+錄製中換頁或重新整理後，StepTrace 要先和擴充功能確認這一頁還在錄（通常不到 1 秒）。可以像參考實作的 wireframe 一樣，一載入就送 `page`，不會變成兩站：
+
+::::steps
+:::step{title="確認前送的"}
+先暫存，確認錄製後補寫，接在「重新載入後繼續錄製」後面。
+:::
+:::step{title="確認後 300 ms 內送的"}
+StepTrace 在確認錄製後，最多等 300 ms 再自動記這一頁的 `page`。這段時間內網頁送了目前網址的 `page`，就以網頁送的為準，不自動記。
+:::
+:::step{title="超過 300 ms 才送"}
+自動的 `page` 已經記下，網頁送的照常寫（功能、頁面名稱不同時會多一站）。
+:::
+::::
+
+- 前兩種情況都是：網頁的 `page` 寫在最前面，這段時間送的其他事件依送出的順序接在後面；網頁沒送 `page`，就先自動記一筆，再寫其他事件。網址和標題是送出當下的值。
+- 最多暫存 **20 則**；超過 **5 秒**還沒確認，或確認這一頁不錄（不是錄製中的分頁、錄製暫停中、已經停止），暫存的事件就丟掉。暫存只在記憶體裡。
+- 開頭的 `page` 時間點最多會比實際晚 300 ms。
+
+{/* @ai-visualize
+id: bridge-startup-buffer
+type: timeline
+prompt: |
+  核心洞察：頁面剛載入時，網頁送的 page 會先暫存或等 300 ms，確保錄製檔開頭只有一站；太早送收不到，太晚送會多一站。
+  互動：slider 拖動網頁送 page 的時間點；按鈕切換確認結果（還在錄、這一頁不錄、超過 5 秒沒確認）；勾選「網頁一載入就送 page」「確認前也送了一個 scenario」。
+  圖形：橫向時間軸分四段：收不到（content script 注入前，灰）、暫存（注入到確認，橘）、等 300 ms（確認後，淺藍）、照常寫；橘點是網頁的 page。下方左欄依序列出錄製檔裡的事件（重新載入後繼續錄製、page 網頁送的／自動記錄、scenario），右欄說明結果，會多一站或被丟掉時標橘。
+  資料/數值：確認通常不到 1 秒；等待 300 ms；最多暫存 20 則；5 秒沒確認就丟掉。時間軸刻度為示意。
+caption: 一載入就送 page：暫存、等 300 ms，還是收不到
+status: generated
+*/}
+import BridgeStartupBuffer from '@notes/components/bridge-startup-buffer'
+
+<GeneratedFrame id="bridge-startup-buffer" type="timeline" prompt={"核心洞察：頁面剛載入時，網頁送的 page 會先暫存或等 300 ms，確保錄製檔開頭只有一站；太早送收不到，太晚送會多一站。\n互動：slider 拖動網頁送 page 的時間點；按鈕切換確認結果（還在錄、這一頁不錄、超過 5 秒沒確認）；勾選「網頁一載入就送 page」「確認前也送了一個 scenario」。\n圖形：橫向時間軸分四段：收不到（content script 注入前，灰）、暫存（注入到確認，橘）、等 300 ms（確認後，淺藍）、照常寫；橘點是網頁的 page。下方左欄依序列出錄製檔裡的事件（重新載入後繼續錄製、page 網頁送的／自動記錄、scenario），右欄說明結果，會多一站或被丟掉時標橘。\n資料/數值：確認通常不到 1 秒；等待 300 ms；最多暫存 20 則；5 秒沒確認就丟掉。時間軸刻度為示意。\n"} caption="一載入就送 page：暫存、等 300 ms，還是收不到">
+  <BridgeStartupBuffer client:visible />
+</GeneratedFrame>
+
+:::warning{title="太早送的收不到"}
+StepTrace 的 content script 在 HTML 解析完之後才注入，下面這些時間點送的事件收不到：
+
+- 寫在 HTML 裡、解析時就執行的 inline script。
+- `DOMContentLoaded` 的事件處理函式裡**直接**送（實測收不到；同一個處理函式裡用 `setTimeout(..., 0)` 延到下一輪就收得到）。
+:::
+
+請在 `load` 之後、`DOMContentLoaded` 後的下一輪，或在框架 mount 之後（例如 React 的 `useEffect`）送：
+
+```js title="一載入就送 page" {1}
+window.addEventListener("load", () => {
+  trace("page", { feature: "HR-HOME", role: currentRole, page: "人資首頁" });
+});
+```
+
+## 限制與忽略的情況
+
+以下情況訊息會被直接忽略，不會有錯誤，也不會回應網頁：
+
+| 情況 | 說明 |
+|---|---|
+| :badge[沒在錄製]{variant="neutral" size="sm"} | 沒有在錄製，或錄製暫停中（頁面剛載入、還在確認的那一下例外，見 [頁面一載入就送的事件](#頁面一載入就送的事件)） |
+| :badge[別的分頁]{variant="neutral" size="sm"} | 這個分頁不是正在錄製的分頁（只錄按下開始錄製的那個分頁） |
+| :badge[source／tag]{variant="warning" size="sm"} | `source` 不是 `"rrweb-recorder"`，或 `tag` 不在上面的清單裡（大小寫要一樣） |
+| :badge[欄位]{variant="warning" size="sm"} | 必要欄位缺少或型別不對，或 payload 不是物件（`reset` 可以不帶） |
+| :badge[超過 10 KB]{variant="danger" size="sm"} | payload 轉成 JSON 後超過 **10 KB**（以 UTF-8 計算，中文一個字 3 個位元組）。不要把表單內容、清單資料放進來 |
+| :badge[iframe]{variant="danger" size="sm"} | 從 iframe 送的：只收頂層頁面自己的 `window.postMessage`，iframe 用 `parent.postMessage` 或在 iframe 自己的 `window` 送都不收。iframe 裡的操作要記事件，請讓頂層頁面送 |
+
+:::info{title="網頁無法知道錄製什麼時候開始"}
+使用者在錄製前就停在某一頁時，那一頁之前送的 `page` 不會出現在錄製檔，第一站會是自動記的 `page`。之後換頁或切換角色時再送一次 `page` 就會補上。
+:::
+
+::::define{id="bridge.privacy" label="隱私"}
+:::danger{title="隱私"}
+送出的事件會原樣寫進錄製檔，錄製檔可能被匯出、分享。不要放個人資料、密碼或 token。
+:::
+::::
+
+## 參考實作的 wireframe 怎麼改
+
+wireframe 原本直接呼叫 rrweb，改成送給 StepTrace（payload 不用改）：
+
+```ts title="改之前"
+record.addCustomEvent(tag, payload);
+```
+
+```ts title="改之後"
+window.postMessage({ source: "rrweb-recorder", tag, payload }, "*");
+```
+
+`recording-start`、`recording-stop` 由 StepTrace 自己寫，wireframe 不用送。錄出來的 `role`、`scenario`、`action`、`reset`、`page` 和原本格式相同；`page` 多了 `url`、`title` 兩個欄位。

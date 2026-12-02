@@ -1,0 +1,140 @@
+---
+title: StepTrace 產品故事
+description: 走過一遍，步步留跡。錄下網頁上每一步的變化，留下一份人看得懂、AI 也讀得懂、系統也能重播的紀錄。
+tags: [steptrace, 產品, 驗收, rrweb]
+category: 產品
+createdAt: "2026-12-02"
+updatedAt: "2026-12-02"
+---
+
+**走過一遍，步步留跡。**
+
+:badge[Chrome 擴充功能]{variant="info" icon="bolt" size="sm"} :badge[給 PM、設計師、QA]{variant="neutral" icon="star" size="sm"} :badge[錄的不是影片]{variant="tip" icon="sparkle" size="sm"}
+
+![一條操作路徑從「開始」走到「停止」，途中的換頁、換網域、切換角色都留下步點，整段接在同一段錄製裡](./assets/illustrations/product-story-trail.svg)
+
+## 驗收卡在「說不清楚」
+
+驗收一個流程，常常卡在「說不清楚」。
+
+- QA 回報「按了核准就壞掉」，工程師得追問是<mark>哪個角色、哪一頁、前面做了什麼</mark>。
+- PM 想確認流程，只能找人再操作一次。
+- 錄影雖然看得到，但影片又長、沒辦法搜尋，AI 也讀不懂。
+
+同一個回報，換成錄影或 StepTrace 錄製檔，工程師要的三個答案在哪裡，差很多。切換看看：
+
+{/* @ai-visualize
+id: story-video-vs-trace
+type: motion
+prompt: |
+  核心洞察：同一個驗收回報「按了核准就壞掉」，錄影只能從頭看，StepTrace 錄製檔裡的事件直接回答工程師的三個追問（哪個角色、哪一頁、前面做了什麼）。
+  互動：切換「錄影」與「StepTrace 錄製檔」兩種紀錄方式；切到錄製檔時，回答追問的事件列標成藍色並註明回答了哪一題。
+  圖形：上方是 QA 回報與三個追問標籤；中間錄影模式畫一排畫面格與一條沒有標記的長進度條，錄製檔模式列出 recording-start、page、role 事件；下方四格對照：搜尋、交給 AI、跳到那一刻、輸入內容。
+  資料/數值：示意情境「員工申請請假後主管核准」；事件時間與頁面名稱為示意。
+caption: 切換兩種紀錄方式，看工程師的三個追問能不能直接得到答案（資料為示意）
+status: generated
+*/}
+import GeneratedFrame from '@/components/GeneratedFrame.astro'
+import StoryVideoVsTrace from '@notes/components/story-video-vs-trace'
+import StoryReplayCheckpoints from '@notes/components/story-replay-checkpoints'
+import StoryUseCaseFlows from '@notes/components/story-use-case-flows'
+
+<GeneratedFrame id="story-video-vs-trace" type="motion" prompt={"核心洞察：同一個驗收回報「按了核准就壞掉」，錄影只能從頭看，StepTrace 錄製檔裡的事件直接回答工程師的三個追問（哪個角色、哪一頁、前面做了什麼）。\n互動：切換「錄影」與「StepTrace 錄製檔」兩種紀錄方式；切到錄製檔時，回答追問的事件列標成藍色並註明回答了哪一題。\n圖形：上方是 QA 回報與三個追問標籤；中間錄影模式畫一排畫面格與一條沒有標記的長進度條，錄製檔模式列出 recording-start、page、role 事件；下方四格對照：搜尋、交給 AI、跳到那一刻、輸入內容。\n資料/數值：示意情境「員工申請請假後主管核准」；事件時間與頁面名稱為示意。\n"} caption="切換兩種紀錄方式，看工程師的三個追問能不能直接得到答案（資料為示意）">
+  <StoryVideoVsTrace client:visible />
+</GeneratedFrame>
+
+## StepTrace 是什麼
+
+StepTrace 是一個 Chrome 擴充功能，給公司內部的 PM、設計師、QA 在 staging 或測試站上用。錄一段操作不需要事前準備：
+
+:::define{id="story.operation-scenario" label="操作情境"}
+<strong>操作情境</strong>：一段錄製的名稱，例如「員工申請請假後主管核准」。開始錄製前輸入，之後用在清單和檔名。
+:::
+
+::::steps{layout="horizontal" start=1}
+:::step{title="輸入名稱"}
+在測試站上輸入 :ref[操作情境]{id="story.operation-scenario"} 的名稱。
+:::
+:::step{title="按下開始"}
+按下開始，就開始錄製。
+:::
+:::step{title="照常操作"}
+照平常的方式操作，注意力留在網頁上。
+:::
+:::step{title="按停止"}
+按停止就存好了。
+:::
+::::
+
+:::info{title="錄製時替你顧好的兩件事"}
+- **換頁、換網域都接在同一段錄製裡**，不用每換一頁就重錄。
+- **密碼一律遮罩**。其他輸入預設也遮罩，可以在開始前取消。
+:::
+
+## 錄的不是影片
+
+StepTrace 用 :tip[rrweb]{content="開源的網頁錄製與回放工具。錄下的是網頁 DOM 的快照與每一步的變化，不是畫面像素。"} 錄下網頁上每一步的變化，而不是影片。
+
+回放時看得到游標和點擊；換頁、切換角色會變成一個個 :tip[計時點]{content="回放時間軸上的標記點，代表換頁、切換角色這類事件，點一下就跳到那一刻。"}，點一下就跳到那一刻。
+
+{/* @ai-visualize
+id: story-replay-checkpoints
+type: timeline
+prompt: |
+  核心洞察：錄製檔回放時，換頁、切換角色會變成時間軸上的計時點，點一下就跳到那一刻，不用拖著影片進度條找。
+  互動：點右側計時點清單或時間軸上的點，播放頭跳到那一刻，左側回放畫面換成那一頁、游標移到點擊位置並出現點擊漣漪；也可以播放、從頭。
+  圖形：左側簡化的瀏覽器回放畫面（頁面標題、角色、游標）；右側計時點清單；下方一條時間軸，圓點是換頁、菱形是切換角色，藍線是目前位置。
+  資料/數值：示意，整段 48 秒；00:00 請假申請、00:17 申請已送出、00:24 員工 → 主管、00:27 待核准清單、00:39 請假單明細。
+caption: 點計時點，回放跳到那一刻（時間與頁面為示意）
+status: generated
+*/}
+<GeneratedFrame id="story-replay-checkpoints" type="timeline" prompt={"核心洞察：錄製檔回放時，換頁、切換角色會變成時間軸上的計時點，點一下就跳到那一刻，不用拖著影片進度條找。\n互動：點右側計時點清單或時間軸上的點，播放頭跳到那一刻，左側回放畫面換成那一頁、游標移到點擊位置並出現點擊漣漪；也可以播放、從頭。\n圖形：左側簡化的瀏覽器回放畫面（頁面標題、角色、游標）；右側計時點清單；下方一條時間軸，圓點是換頁、菱形是切換角色，藍線是目前位置。\n資料/數值：示意，整段 48 秒；00:00 請假申請、00:17 申請已送出、00:24 員工 → 主管、00:27 待核准清單、00:39 請假單明細。\n"} caption="點計時點，回放跳到那一刻（時間與頁面為示意）">
+  <StoryReplayCheckpoints client:visible />
+</GeneratedFrame>
+
+:::tip{title="為什麼 AI 讀得懂" collapsible}
+錄製檔裡有固定格式的自訂事件（換頁、切換角色、情境、模擬動作），AI 會用腳本轉成操作時間軸，再對照規格產生驗收文件。格式和 wireframe 專案 Tweaks 面板裡的錄製工具相容，兩邊錄的檔案可以互相匯入。事件的完整格式見 [開發說明](./requirements.mdx)。
+:::
+
+## 使用情境
+
+一份錄製檔會流到不同的人手上。點分頁，看每個情境裡錄製檔交給了誰：
+
+{/* @ai-visualize
+id: story-use-case-flows
+type: diagram
+prompt: |
+  核心洞察：同一份錄製檔，在三個使用情境裡流向不同的讀者；驗收是現在的用途，操作文件與系統導覽是未來的方向。
+  互動：tab 切換「驗收／操作文件／系統導覽」，流程圖的節點與連線依序長出來。
+  圖形：左側深藍的「錄製檔」節點，往右用箭頭連到中間的處理（回放、AI、整理、各系統的回放），最右側淺藍是最後拿到紀錄的人或文件（同事、驗收文件、操作文件、新使用者）。每個 tab 標「現在」或「未來」。
+  資料/數值：驗收：錄製檔 → 回放 → 同事；錄製檔 → AI（對照規格）→ 驗收文件。操作文件：錄製檔 → 整理 → 操作文件。系統導覽：錄製檔（開放格式）→ 各系統的回放 → 系統 Tour → 新使用者。
+caption: 切換使用情境，看錄製檔流向誰
+status: generated
+*/}
+<GeneratedFrame id="story-use-case-flows" type="diagram" prompt={"核心洞察：同一份錄製檔，在三個使用情境裡流向不同的讀者；驗收是現在的用途，操作文件與系統導覽是未來的方向。\n互動：tab 切換「驗收／操作文件／系統導覽」，流程圖的節點與連線依序長出來。\n圖形：左側深藍的「錄製檔」節點，往右用箭頭連到中間的處理（回放、AI、整理、各系統的回放），最右側淺藍是最後拿到紀錄的人或文件（同事、驗收文件、操作文件、新使用者）。每個 tab 標「現在」或「未來」。\n資料/數值：驗收：錄製檔 → 回放 → 同事；錄製檔 → AI（對照規格）→ 驗收文件。操作文件：錄製檔 → 整理 → 操作文件。系統導覽：錄製檔（開放格式）→ 各系統的回放 → 系統 Tour → 新使用者。\n"} caption="切換使用情境，看錄製檔流向誰">
+  <StoryUseCaseFlows client:visible />
+</GeneratedFrame>
+
+### 驗收
+
+:badge[現在]{variant="success" icon="check" size="sm"}
+
+每次驗收都留下可回放、可觀測、可調閱的結果，誰在什麼時候走了哪些步驟都查得到，也能交給 AI 對照規格產生驗收文件。
+
+### 操作文件
+
+:badge[未來]{variant="neutral" icon="flag" size="sm"}
+
+錄好的流程，未來可以整理成操作文件，不用再一張張截圖。
+
+### 系統導覽
+
+:badge[未來]{variant="neutral" icon="flag" size="sm"}
+
+錄製檔是開放格式，各系統未來可以自己實作回放，把錄好的流程變成系統 Tour，帶新使用者走一遍。
+
+## 留下一份三方都讀得懂的紀錄
+
+![一份錄製檔分出三條線：人看得懂、AI 也讀得懂、系統也能重播](./assets/illustrations/product-story-three-readers.svg)
+
+走過一遍，就留下一份<mark>人看得懂、AI 也讀得懂、系統也能重播</mark>的紀錄。

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 340" width="1600" height="680" font-family="'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#2c6ebb"/>
+    </marker>
+    <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#9aa6b8"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="799" height="339" fill="#ffffff" stroke="#e1e6ee"/>
+
+  <!-- 網頁 -->
+  <text x="30" y="36" font-size="13" font-weight="700" fill="#1b4f9c">1　你的網頁（頂層頁面）</text>
+  <rect x="30" y="50" width="210" height="150" rx="6" fill="#ffffff" stroke="#adc8e8"/>
+  <rect x="30" y="50" width="210" height="22" rx="6" fill="#eef4fb"/>
+  <circle cx="44" cy="61" r="3" fill="#adc8e8"/><circle cx="54" cy="61" r="3" fill="#adc8e8"/><circle cx="64" cy="61" r="3" fill="#adc8e8"/>
+  <text x="44" y="96" font-size="11" fill="#3a4456" font-family="ui-monospace,Menlo,monospace">window.postMessage({</text>
+  <text x="56" y="114" font-size="11" fill="#c7641a" font-family="ui-monospace,Menlo,monospace">source: "rrweb-recorder",</text>
+  <text x="56" y="132" font-size="11" fill="#3a4456" font-family="ui-monospace,Menlo,monospace">tag: "action",</text>
+  <text x="56" y="150" font-size="11" fill="#3a4456" font-family="ui-monospace,Menlo,monospace">payload: { label: … }</text>
+  <text x="44" y="168" font-size="11" fill="#3a4456" font-family="ui-monospace,Menlo,monospace">}, "*");</text>
+  <text x="44" y="190" font-size="10.5" fill="#6c798e">送給自己這個 window，不等回應</text>
+
+  <!-- iframe -->
+  <rect x="30" y="222" width="210" height="44" rx="6" fill="#ffffff" stroke="#cbd3df" stroke-dasharray="4 3"/>
+  <text x="44" y="242" font-size="11" fill="#6c798e">iframe 裡送的</text>
+  <text x="44" y="258" font-size="10.5" fill="#9aa6b8">parent.postMessage／自己的 window</text>
+
+  <!-- arrow 1→2 -->
+  <line x1="244" y1="125" x2="296" y2="125" stroke="#2c6ebb" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- content script -->
+  <text x="300" y="36" font-size="13" font-weight="700" fill="#1b4f9c">2　StepTrace content script</text>
+  <rect x="300" y="50" width="210" height="216" rx="6" fill="#ffffff" stroke="#2c6ebb"/>
+  <text x="314" y="74" font-size="11" fill="#6c798e">依序檢查，不合格就忽略</text>
+  <g font-size="11.5" fill="#262e3d">
+    <circle cx="320" cy="96" r="3.5" fill="#2c6ebb"/><text x="332" y="100">同一頁自己的 window 送的</text>
+    <circle cx="320" cy="120" r="3.5" fill="#2c6ebb"/><text x="332" y="124">source 是 "rrweb-recorder"</text>
+    <circle cx="320" cy="144" r="3.5" fill="#2c6ebb"/><text x="332" y="148">tag 在清單裡（大小寫一樣）</text>
+    <circle cx="320" cy="168" r="3.5" fill="#2c6ebb"/><text x="332" y="172">payload 轉 JSON 後 ≤ 10 KB</text>
+    <circle cx="320" cy="192" r="3.5" fill="#2c6ebb"/><text x="332" y="196">必要欄位齊全、型別正確</text>
+    <circle cx="320" cy="216" r="3.5" fill="#2c6ebb"/><text x="332" y="220">正在錄製這個分頁</text>
+  </g>
+  <text x="314" y="252" font-size="10.5" fill="#6c798e">page 另外補上 url、title</text>
+
+  <!-- iframe arrow ignored -->
+  <line x1="244" y1="244" x2="296" y2="244" stroke="#9aa6b8" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrg)"/>
+
+  <!-- ignored -->
+  <line x1="405" y1="270" x2="405" y2="294" stroke="#9aa6b8" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrg)"/>
+  <rect x="330" y="298" width="150" height="28" rx="14" fill="#ffffff" stroke="#cbd3df"/>
+  <text x="405" y="316" font-size="11" fill="#6c798e" text-anchor="middle">忽略：不報錯、不回應</text>
+
+  <!-- arrow 2→3 -->
+  <line x1="514" y1="125" x2="566" y2="125" stroke="#2c6ebb" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- recording -->
+  <text x="570" y="36" font-size="13" font-weight="700" fill="#1b4f9c">3　錄製檔</text>
+  <rect x="570" y="50" width="200" height="150" rx="6" fill="#ffffff" stroke="#adc8e8"/>
+  <g font-size="11" font-family="ui-monospace,Menlo,monospace">
+    <rect x="582" y="62" width="176" height="20" rx="3" fill="#eef1f6"/><text x="590" y="76" fill="#6c798e">recording-start</text>
+    <rect x="582" y="88" width="176" height="20" rx="3" fill="#eef4fb"/><text x="590" y="102" fill="#1b4f9c">page</text>
+    <rect x="582" y="114" width="176" height="20" rx="3" fill="#fdf4e6"/><text x="590" y="128" fill="#a04f15">scenario</text>
+    <rect x="582" y="140" width="176" height="20" rx="3" fill="#fdf4e6"/><text x="590" y="154" fill="#a04f15">role</text>
+    <rect x="582" y="166" width="176" height="20" rx="3" fill="#fdf4e6"/><text x="590" y="180" fill="#a04f15">action</text>
+  </g>
+
+  <!-- outputs -->
+  <line x1="670" y1="204" x2="670" y2="226" stroke="#2c6ebb" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="570" y="230" width="200" height="42" rx="6" fill="#ffffff" stroke="#cbd3df"/>
+  <text x="584" y="248" font-size="11.5" fill="#262e3d">回放：事件提示與事件清單</text>
+  <text x="584" y="264" font-size="10.5" fill="#6c798e">動作：送出申請</text>
+  <rect x="570" y="280" width="200" height="42" rx="6" fill="#ffffff" stroke="#cbd3df"/>
+  <text x="584" y="298" font-size="11.5" fill="#262e3d">AI 產生驗收文件</text>
+  <text x="584" y="314" font-size="10.5" fill="#6c798e">靠事件知道每個操作的意義</text>
+</svg>
