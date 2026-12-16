@@ -1,4 +1,4 @@
-import { Download, FileDown, Laptop, Pencil, Play, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Download, FileDown, Laptop, Pencil, Play, Trash2 } from "lucide-react";
 import { BibTag, Chip, EventStrip, LiveIndicator } from "@/components/steptrace";
 import { Checkbox } from "@/components/ui/checkbox";
 import { IconButton } from "@/components/ui/icon-button";
@@ -6,18 +6,33 @@ import type { ReactNode } from "react";
 import { hostLabel, RRWEB_VERSION, type RecordingMeta, type RecordingPreview } from "@/lib/recording";
 import { cn } from "@/lib/utils";
 import type { LiveRecording } from "./hooks";
-import { featuresOf, formatLength, formatMonthDay, formatTimeOfDay, isToday, joinValues, type DateGroup } from "./model";
+import {
+  featuresOf,
+  formatDateTime,
+  formatLength,
+  formatTimeOfDay,
+  joinValues,
+  type DateGroup,
+  type RecordingSort,
+  type SortKey,
+} from "./model";
 
 /**
  * 全部錄製的表格：表頭（sticky top 0）、錄製中的那一列、日期組頭（sticky，貼在表頭下方）與每列錄製。
  * 捲動容器是 App 外層的 div，所以 sticky 是相對它。
  * `compact`（視窗拉窄）時不顯示網域、角色欄，改成操作情境下方的小字。
  * 任務 19：原本的「功能」欄改成「網域」欄；網頁有送功能時，功能以小字顯示在操作情境名稱下方。
+ * 檢視方式（2026-12-16）：`layout.mode` 是 "date" 時依日期分組；"column" 時攤平、沒有組頭，
+ * 表頭（計時點以外）變成排序按鈕，時間欄帶日期。
  */
+
+export type TableLayout =
+  | { mode: "date"; groups: DateGroup<RecordingMeta>[] }
+  | { mode: "column"; items: RecordingMeta[]; sort: RecordingSort; onSort: (key: SortKey) => void };
 
 type RecordingsTableProps = {
   live: LiveRecording | null;
-  groups: DateGroup<RecordingMeta>[];
+  layout: TableLayout;
   selected: ReadonlySet<string>;
   selectAll: boolean | "indeterminate";
   compact: boolean;
@@ -52,6 +67,8 @@ const COLUMN_WIDTHS = {
   host: 128,
   role: 96,
   time: 92,
+  /** 依欄位檢視時帶日期（12/15 16:40）＋排序箭頭 */
+  dateTime: 116,
   length: 100,
   actions: 140,
 } as const;
@@ -59,7 +76,7 @@ const STRIP_WIDTH = { wide: 140, compact: 100 } as const;
 
 export function RecordingsTable({
   live,
-  groups,
+  layout,
   selected,
   selectAll,
   compact,
@@ -75,10 +92,19 @@ export function RecordingsTable({
   const columns = compact ? 7 : 9;
   const size = compact ? "compact" : "wide";
   const w = (width: number) => ({ width });
+  const empty = layout.mode === "date" ? layout.groups.length === 0 : layout.items.length === 0;
+  const flat = layout.mode === "column" ? layout : null;
+  /** 表頭文字；依欄位檢視時換成排序按鈕 */
+  const head = (key: SortKey, label: string) =>
+    flat ? <SortButton label={label} sortKey={key} sort={flat.sort} onSort={flat.onSort} /> : label;
+  const ariaSort = (key: SortKey) =>
+    flat ? (flat.sort.key === key ? (flat.sort.direction === "asc" ? "ascending" : "descending") : "none") : undefined;
+  const rowProps = { compact, onToggle, onReplay, onDownload, onEdit, onDelete, observePreview };
   return (
     <table
       className="mt-s3 w-full min-w-[600px] table-fixed border-separate border-spacing-0 rounded-card border border-line bg-paper"
       data-compact={compact || undefined}
+      data-view={layout.mode}
     >
       <thead>
         <tr>
@@ -86,33 +112,35 @@ export function RecordingsTable({
             <Checkbox
               aria-label="全選目前篩選出來的錄製"
               checked={selectAll}
-              disabled={groups.length === 0}
+              disabled={empty}
               onCheckedChange={(checked) => onToggleAll(checked === true)}
               className="align-middle"
             />
           </th>
-          <th className={th}>操作情境</th>
+          <th className={th} aria-sort={ariaSort("name")}>
+            {head("name", "操作情境")}
+          </th>
           <th className={th} style={w(COLUMN_WIDTHS.strip[size])}>
             計時點
           </th>
-          <th className={th} style={w(COLUMN_WIDTHS.source)}>
-            來源
+          <th className={th} style={w(COLUMN_WIDTHS.source)} aria-sort={ariaSort("source")}>
+            {head("source", "來源")}
           </th>
           {!compact && (
-            <th className={th} style={w(COLUMN_WIDTHS.host)}>
-              網域
+            <th className={th} style={w(COLUMN_WIDTHS.host)} aria-sort={ariaSort("host")}>
+              {head("host", "網域")}
             </th>
           )}
           {!compact && (
-            <th className={th} style={w(COLUMN_WIDTHS.role)}>
-              角色
+            <th className={th} style={w(COLUMN_WIDTHS.role)} aria-sort={ariaSort("role")}>
+              {head("role", "角色")}
             </th>
           )}
-          <th className={th} style={w(COLUMN_WIDTHS.time)}>
-            時間
+          <th className={th} style={w(flat ? COLUMN_WIDTHS.dateTime : COLUMN_WIDTHS.time)} aria-sort={ariaSort("time")}>
+            {head("time", "時間")}
           </th>
-          <th className={th} style={w(COLUMN_WIDTHS.length)}>
-            長度
+          <th className={th} style={w(COLUMN_WIDTHS.length)} aria-sort={ariaSort("length")}>
+            {head("length", "長度")}
           </th>
           <th className={cn(th, "rounded-tr-card")} style={w(COLUMN_WIDTHS.actions)}>
             <span className="sr-only">動作</span>
@@ -121,22 +149,27 @@ export function RecordingsTable({
       </thead>
       <tbody className="[&>tr:last-child>td]:border-b-0">
         {live && <LiveRow live={live} compact={compact} onReplay={onReplay} />}
-        {groups.map((group) => (
-          <GroupRows
-            key={group.key}
-            group={group}
-            columns={columns}
-            selected={selected}
-            compact={compact}
-            onToggle={onToggle}
-            onReplay={onReplay}
-            onDownload={onDownload}
-            onEdit={onEdit}
-            onDelete={onDelete}
-            previewOf={previewOf}
-            observePreview={observePreview}
-          />
-        ))}
+        {layout.mode === "date"
+          ? layout.groups.map((group) => (
+              <GroupRows
+                key={group.key}
+                group={group}
+                columns={columns}
+                selected={selected}
+                previewOf={previewOf}
+                {...rowProps}
+              />
+            ))
+          : layout.items.map((meta) => (
+              <RecordingRow
+                key={meta.id}
+                meta={meta}
+                preview={previewOf(meta)}
+                checked={selected.has(meta.id)}
+                withDate
+                {...rowProps}
+              />
+            ))}
       </tbody>
     </table>
   );
@@ -280,10 +313,13 @@ function RecordingRow({
   onEdit,
   onDelete,
   observePreview,
+  withDate = false,
 }: {
   meta: RecordingMeta;
   preview: RecordingPreview | undefined;
   checked: boolean;
+  /** 依欄位檢視：沒有日期組頭，時間欄帶日期 */
+  withDate?: boolean;
 } & Pick<RecordingsTableProps, "compact" | "onToggle" | "onReplay" | "onDownload" | "onEdit" | "onDelete" | "observePreview">) {
   const imported = meta.source === "imported";
   const otherVersion = preview?.rrwebVersion && preview.rrwebVersion !== RRWEB_VERSION ? preview.rrwebVersion : null;
@@ -346,7 +382,9 @@ function RecordingRow({
           <Values values={meta.roles} />
         </td>
       )}
-      <td className={cn(td, "num whitespace-nowrap")}>{formatTimeOfDay(meta.startedAt)}</td>
+      <td className={cn(td, "num whitespace-nowrap")}>
+        {withDate ? formatDateTime(meta.startedAt) : formatTimeOfDay(meta.startedAt)}
+      </td>
       <td className={cn(td, "num text-[15px] font-bold whitespace-nowrap")}>{formatLength(meta.durationMs)}</td>
       <td className={cn(td, "text-right whitespace-nowrap")}>
         {/* 編輯：滑過那列或鍵盤聚焦時顯示（隱藏時仍可用 Tab 聚焦） */}
@@ -386,7 +424,6 @@ function LiveRow({
   onReplay,
 }: { live: LiveRecording } & Pick<RecordingsTableProps, "compact" | "onReplay">) {
   const liveTd = cn(td, "bg-live-soft");
-  const time = formatTimeOfDay(live.startedAt);
   return (
     <tr data-live-recording={live.id}>
       <td className={cn(liveTd, "pr-0")}>
@@ -423,7 +460,7 @@ function LiveRow({
         </td>
       )}
       <td className={cn(liveTd, "num whitespace-nowrap")}>
-        {isToday(live.startedAt) ? "今天" : formatMonthDay(live.startedAt)} {time}
+        {formatDateTime(live.startedAt)}
       </td>
       <td className={cn(liveTd, "num text-[15px] font-bold whitespace-nowrap")}>{formatLength(live.elapsedMs)}</td>
       <td className={cn(liveTd, "text-right whitespace-nowrap")}>
@@ -432,5 +469,46 @@ function LiveRow({
         </IconButton>
       </td>
     </tr>
+  );
+}
+
+/**
+ * 依欄位檢視的表頭：整個欄名是按鈕。目前排序的欄海軍藍字＋↑／↓，其他欄滑過或聚焦時才出現淡淡的 ↕。
+ * 排序狀態另外由 th 的 aria-sort 告訴螢幕閱讀器。
+ */
+function SortButton({
+  label,
+  sortKey,
+  sort,
+  onSort,
+}: {
+  label: string;
+  sortKey: SortKey;
+  sort: RecordingSort;
+  onSort: (key: SortKey) => void;
+}) {
+  const active = sort.key === sortKey;
+  const Icon = active ? (sort.direction === "asc" ? ArrowUp : ArrowDown) : ArrowUpDown;
+  return (
+    <button
+      type="button"
+      onClick={() => onSort(sortKey)}
+      data-sort-key={sortKey}
+      className={cn(
+        "group/sort -mx-1 inline-flex max-w-full cursor-pointer items-center gap-1 rounded-chip border-0 bg-transparent px-1 py-0.5 font-medium",
+        "transition-[background-color,color] duration-(--st-dur-fast) ease-st hover:bg-row-hover hover:text-text",
+        active ? "text-navy" : "text-text-3",
+      )}
+    >
+      <span className="truncate">{label}</span>
+      <Icon
+        aria-hidden
+        strokeWidth={1.75}
+        className={cn(
+          "size-3.5 shrink-0 transition-opacity duration-(--st-dur-fast)",
+          !active && "opacity-0 group-hover/sort:opacity-60 group-focus-visible/sort:opacity-60",
+        )}
+      />
+    </button>
   );
 }
