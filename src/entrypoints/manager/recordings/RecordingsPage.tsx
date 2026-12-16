@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Download, FileUp, Globe, HardDrive, Package, Search, SquareCheck, Trash2, X } from "lucide-react";
+import { ArrowUpDown, CalendarDays, Download, FileUp, Globe, HardDrive, Package, Search, SquareCheck, Trash2, X } from "lucide-react";
 import { ConfirmDeleteDialog, Notice, ReplayModeToggle, summarizeRecordings, SummaryBoard } from "@/components/steptrace";
 import { Button, TextLink } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { openReplay } from "@/lib/background/client";
 import { RECORDINGS_ROUTE } from "@/lib/manager";
@@ -17,6 +18,8 @@ import { navigate } from "../router";
 import { useLiveRecording, useMediaQuery, usePageFileDrop, usePreviews, useRecordings, useToday } from "./hooks";
 import {
   ALL,
+  DEFAULT_SORT,
+  DEFAULT_SORT_DIRECTION,
   deleteConfirmText,
   EMPTY_FILTERS,
   filterOptions,
@@ -30,20 +33,30 @@ import {
   keepVisible,
   matchesFilters,
   matchesHost,
+  nextSort,
   normalizeFilters,
   resultCountText,
   selectAllState,
   sizeThresholdText,
+  sortRecordings,
   type Filters,
   type HostOption,
   type ImportSummaryView,
+  type RecordingSort,
   type SourceFilter,
+  type ViewMode,
   UNKNOWN_HOST,
 } from "./model";
-import { RecordingsTable } from "./RecordingsTable";
+import { RecordingsTable, type TableLayout } from "./RecordingsTable";
 
 /** 視窗比這個窄時，網域、角色收進操作情境下方的小字（小視窗預設 1100px，拉窄到約 800px） */
 const COMPACT_QUERY = "(max-width: 960px)";
+/** 檢視方式：依日期分組，或攤平後依欄位排序（2026-12-16） */
+const VIEW_OPTIONS = [
+  { value: "date", label: "依日期", icon: <CalendarDays aria-hidden /> },
+  { value: "column", label: "依欄位", icon: <ArrowUpDown aria-hidden /> },
+] as const;
+
 /** 全部成功時「已加入 N 段」顯示多久 */
 const IMPORT_SUCCESS_MS = 4000;
 
@@ -65,6 +78,11 @@ export function RecordingsPage({ active = true, incomingHost }: { active?: boole
 
   const [storedFilters, setFilters] = useSessionState<Filters>("recordings-filters", EMPTY_FILTERS);
   const filters = useMemo(() => normalizeFilters(storedFilters), [storedFilters]);
+  // 檢視方式與排序也存在 sessionStorage：重新整理還在，關掉視窗再打開回到「依日期」
+  const [storedView, setView] = useSessionState<ViewMode>("recordings-view", "date");
+  const view: ViewMode = storedView === "column" ? "column" : "date";
+  const [storedSort, setSort] = useSessionState<RecordingSort>("recordings-sort", DEFAULT_SORT);
+  const sort = storedSort && storedSort.key in DEFAULT_SORT_DIRECTION ? storedSort : DEFAULT_SORT;
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [pendingDelete, setPendingDelete] = useState<RecordingMeta[] | null>(null);
   /** 剛按下刪除：要刪的 id 與刪完後要聚焦的列（null＝搜尋框） */
@@ -80,9 +98,23 @@ export function RecordingsPage({ active = true, incomingHost }: { active?: boole
   // ─── 篩選與分組 ───
   const filtered = useMemo(() => filterRecordings(metas, filters), [metas, filters]);
   const visibleIds = useMemo(() => filtered.map((m) => m.id), [filtered]);
-  const groups = useMemo(() => groupByDate(filtered), [filtered]);
+  const layout = useMemo<TableLayout>(
+    () =>
+      view === "date"
+        ? { mode: "date", groups: groupByDate(filtered) }
+        : { mode: "column", items: sortRecordings(filtered, sort), sort, onSort: (key) => setSort(nextSort(sort, key)) },
+    [view, filtered, sort, setSort],
+  );
   /** 畫面上由上到下的列（刪除後找下一列用） */
-  const rowIds = useMemo(() => groups.flatMap((g) => g.items.map((m) => m.id)), [groups]);
+  const rowIds = useMemo(
+    () => (layout.mode === "date" ? layout.groups.flatMap((g) => g.items) : layout.items).map((m) => m.id),
+    [layout],
+  );
+  // 切到「依欄位」時從時間新到舊開始，順序和日期分組一樣，畫面不會跳
+  const changeView = (next: ViewMode) => {
+    if (next === "column" && view !== "column") setSort(DEFAULT_SORT);
+    setView(next);
+  };
   const showLive = live !== null && matchesFilters(live, filters);
   /** 錄製中的那段也算（篩選選項、段數用） */
   const everything = useMemo(() => (live ? [...metas, live] : metas), [metas, live]);
@@ -315,6 +347,11 @@ export function RecordingsPage({ active = true, incomingHost }: { active?: boole
             </button>
           </TextLink>
         )}
+        {/* 檢視方式：篩選列最右邊（2026-12-16 確認） */}
+        <span className="ml-auto flex items-center gap-s2 text-12 text-text-3">
+          <span>檢視</span>
+          <SegmentedControl aria-label="檢視方式" options={VIEW_OPTIONS} value={view} onValueChange={changeView} />
+        </span>
       </div>
 
       {/* 篩選中：顯示幾段（含錄製中的那段）；網域篩選中多一個「看全部網域」 */}
@@ -378,7 +415,7 @@ export function RecordingsPage({ active = true, incomingHost }: { active?: boole
       ) : (
         <RecordingsTable
           live={showLive ? live : null}
-          groups={groups}
+          layout={layout}
           selected={selectedSet}
           selectAll={selectAllState(visibleIds, selectedSet)}
           compact={compact}
