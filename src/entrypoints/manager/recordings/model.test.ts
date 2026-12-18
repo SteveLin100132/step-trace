@@ -6,7 +6,9 @@ import {
   EMPTY_FILTERS,
   filterOptions,
   filterRecordings,
+  DEFAULT_SORT,
   focusAfterDelete,
+  formatDateTime,
   formatLength,
   groupByDate,
   hostFilterLabel,
@@ -16,10 +18,12 @@ import {
   isFiltering,
   keepVisible,
   matchesHost,
+  nextSort,
   normalizeFilters,
   resultCountText,
   selectAllState,
   sizeThresholdText,
+  sortRecordings,
   UNKNOWN_HOST,
 } from "./model";
 
@@ -257,3 +261,45 @@ describe("刪除後的焦點", () => {
   });
 });
 
+
+describe("依欄位排序", () => {
+  const ids = (items: readonly RecordingMeta[]) => items.map((m) => m.id);
+  const items = [
+    meta("a", { name: "情境 10", startedAt: at(12, 15, 9), durationMs: 30_000, host: "b.example", roles: ["主管"] }),
+    meta("b", { name: "情境 2", startedAt: at(12, 16, 9), durationMs: 90_000, roles: [], source: "imported" }),
+    meta("c", { name: "匯出報表", startedAt: at(12, 14, 9), durationMs: 60_000, host: "a.example", roles: ["員工"] }),
+  ];
+
+  it("預設是時間新到舊", () => {
+    expect(DEFAULT_SORT).toEqual({ key: "time", direction: "desc" });
+    expect(ids(sortRecordings(items, DEFAULT_SORT))).toEqual(["b", "a", "c"]);
+    expect(ids(sortRecordings(items, { key: "time", direction: "asc" }))).toEqual(["c", "a", "b"]);
+  });
+
+  it("長度、名稱（數字照大小）", () => {
+    expect(ids(sortRecordings(items, { key: "length", direction: "desc" }))).toEqual(["b", "c", "a"]);
+    expect(ids(sortRecordings(items, { key: "name", direction: "asc" })).slice(0, 2)).toEqual(["b", "a"]);
+  });
+
+  it("沒有資料的不管方向都排最後", () => {
+    expect(ids(sortRecordings(items, { key: "host", direction: "asc" }))).toEqual(["c", "a", "b"]);
+    expect(ids(sortRecordings(items, { key: "host", direction: "desc" }))).toEqual(["a", "c", "b"]);
+    expect(ids(sortRecordings(items, { key: "role", direction: "desc" })).at(-1)).toBe("b");
+  });
+
+  it("來源相同時依時間新到舊", () => {
+    expect(ids(sortRecordings(items, { key: "source", direction: "asc" }))).toEqual(["a", "c", "b"]);
+  });
+
+  it("點同一欄反向，換欄用那欄的預設方向", () => {
+    expect(nextSort(DEFAULT_SORT, "time")).toEqual({ key: "time", direction: "asc" });
+    expect(nextSort(DEFAULT_SORT, "name")).toEqual({ key: "name", direction: "asc" });
+    expect(nextSort({ key: "name", direction: "asc" }, "length")).toEqual({ key: "length", direction: "desc" });
+  });
+
+  it("時間欄帶日期", () => {
+    const now = new Date(2026, 11, 16, 18);
+    expect(formatDateTime(at(12, 16, 14, 5), now)).toBe("今天 14:05");
+    expect(formatDateTime(at(12, 15, 16, 40), now)).toBe("12/15 16:40");
+  });
+});

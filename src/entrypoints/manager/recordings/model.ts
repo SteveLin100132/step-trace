@@ -1,7 +1,7 @@
 import { hostLabel, NOT_RECORDED, type ImportSummary } from "@/lib/recording";
 
 /**
- * 全部錄製頁的純函式：篩選、篩選選項、日期分組、全選狀態、匯入摘要與刪除確認的文字。
+ * 全部錄製頁的純函式：篩選、篩選選項、日期分組、依欄位排序、全選狀態、匯入摘要與刪除確認的文字。
  * 不碰 chrome API 與 IndexedDB，方便測試。
  */
 
@@ -235,6 +235,84 @@ export function groupByDate<T extends { startedAt: string }>(items: readonly T[]
         items: groupItems,
       };
     });
+}
+
+// ─── 檢視方式與排序 ───────────────────────────────────────────────────
+
+/**
+ * 檢視方式：「依日期」是日期分組（預設）；「依欄位」取消分組，攤平成一張清單，點表頭排序。
+ */
+export type ViewMode = "date" | "column";
+
+/** 可以排序的欄位（計時點不能排） */
+export type SortKey = "name" | "source" | "host" | "role" | "time" | "length";
+export type SortDirection = "asc" | "desc";
+export interface RecordingSort {
+  key: SortKey;
+  direction: SortDirection;
+}
+
+/** 換到另一欄時先用的方向：時間、長度由大到小，文字欄由 A 到 Z */
+export const DEFAULT_SORT_DIRECTION: Record<SortKey, SortDirection> = {
+  name: "asc",
+  source: "asc",
+  host: "asc",
+  role: "asc",
+  time: "desc",
+  length: "desc",
+};
+
+/** 切到「依欄位」時的排序：時間新到舊，和日期分組的順序一樣，畫面不會跳 */
+export const DEFAULT_SORT: RecordingSort = { key: "time", direction: "desc" };
+
+/** 點表頭：同一欄就反向，換欄就用那欄的預設方向 */
+export function nextSort(current: RecordingSort, key: SortKey): RecordingSort {
+  if (current.key === key) return { key, direction: current.direction === "asc" ? "desc" : "asc" };
+  return { key, direction: DEFAULT_SORT_DIRECTION[key] };
+}
+
+const collator = new Intl.Collator("zh-Hant", { numeric: true, sensitivity: "base" });
+
+type Sortable = Filterable & { startedAt: string; durationMs: number };
+
+/** 文字欄的排序值；空字串＝沒有資料（未知網域、未記錄的角色） */
+function sortText(item: Sortable, key: "name" | "source" | "host" | "role"): string {
+  switch (key) {
+    case "name":
+      return item.name;
+    case "source":
+      return item.source === "imported" ? "匯入" : "本機";
+    case "host":
+      return item.host ?? "";
+    case "role":
+      return item.roles.join("、");
+  }
+}
+
+/**
+ * 依欄位排序（回傳新陣列）。名稱用台灣中文排序，數字照大小（「情境 2」在「情境 10」前面）。
+ * 沒有資料的（未知網域、未記錄的角色）不管升冪降冪都排在最後；相同的再依開始時間新到舊。
+ */
+export function sortRecordings<T extends Sortable>(items: readonly T[], sort: RecordingSort): T[] {
+  const sign = sort.direction === "asc" ? 1 : -1;
+  const byTimeDesc = (a: T, b: T) => Date.parse(b.startedAt) - Date.parse(a.startedAt);
+  return [...items].sort((a, b) => {
+    let diff: number;
+    if (sort.key === "time") diff = Date.parse(a.startedAt) - Date.parse(b.startedAt);
+    else if (sort.key === "length") diff = a.durationMs - b.durationMs;
+    else {
+      const [x, y] = [sortText(a, sort.key), sortText(b, sort.key)];
+      if (!x || !y) diff = x === y ? 0 : x ? -1 : 1;
+      else diff = collator.compare(x, y);
+      if (!x || !y) return diff || byTimeDesc(a, b);
+    }
+    return sign * diff || byTimeDesc(a, b);
+  });
+}
+
+/** 依欄位檢視時的時間欄：今天 14:05、12/15 16:40（沒有日期組頭，所以帶日期） */
+export function formatDateTime(iso: string, now: Date = new Date()): string {
+  return `${isToday(iso, now) ? "今天" : formatMonthDay(iso)} ${formatTimeOfDay(iso)}`;
 }
 
 // ─── 勾選 ─────────────────────────────────────────────────────────────
