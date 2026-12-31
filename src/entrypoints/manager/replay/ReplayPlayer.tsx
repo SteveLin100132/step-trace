@@ -16,7 +16,16 @@ import {
   type ReplaySpeed,
   type ReplayToast,
 } from "@/lib/replay";
+import {
+  openVideoSession,
+  VideoCancelledError,
+  videoStartMs,
+  type VideoOptions,
+  type VideoResult,
+  type VideoSession,
+} from "@/lib/transfer";
 import { ControlBar } from "./ControlBar";
+import { ExportBar } from "./ExportBar";
 import "./replay.css";
 
 /** rrweb-player 是 Svelte 元件：執行期有 $set／$destroy，型別定義沒有列出來 */
@@ -34,6 +43,14 @@ export type ReplayPlayerHandle = {
   speed: () => ReplaySpeed;
   /** 暫停（改在網頁上播時） */
   pause: () => void;
+  /**
+   * 從頭播一遍並錄成影片（任務 22）。要在使用者的點擊裡直接呼叫。
+   * 取消時 reject `VideoCancelledError`；結束後（不管成功失敗）回到原本的時間、速度與略過閒置。
+   * 給了 `session`（批量輸出，任務 23）就用它，不再詢問分享，結束後也不關掉。
+   */
+  exportVideo: (options: VideoOptions, session?: VideoSession) => Promise<VideoResult>;
+  /** 取消正在輸出的影片；沒有在輸出時不做事 */
+  cancelExport: () => void;
 };
 
 type ReplayPlayerProps = {
@@ -46,6 +63,14 @@ type ReplayPlayerProps = {
   marks: readonly CheckpointItem[];
   /** 播放位置改變時（每一格畫面都會呼叫，呼叫端只在需要時更新 state） */
   onTimeChange?: (ms: number) => void;
+  /** 載入後直接播放（預設）；批量輸出自己控制播放 */
+  autoPlay?: boolean;
+  /** 不顯示控制列與輸出進度（批量輸出有自己的進度列） */
+  hideControls?: boolean;
+  /** 播放器準備好可以播放時 */
+  onReady?: () => void;
+  /** 播放器載入失敗時 */
+  onLoadError?: (error: Error) => void;
   ref?: Ref<ReplayPlayerHandle>;
 };
 
@@ -53,6 +78,10 @@ type ReplayPlayerProps = {
 const STAGE_PADDING = 16;
 /** 提示和錄到的畫面邊緣的距離 */
 const TOAST_INSET = 12;
+/** 播完後多錄一點，最後一格才會完整 */
+const EXPORT_TAIL_MS = 300;
+
+const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
 type LoadState = { status: "loading" } | { status: "ready" } | { status: "error"; message: string };
 
@@ -64,7 +93,18 @@ type LoadState = { status: "loading" } | { status: "ready" } | { status: "error"
  * - 點擊漣漪的樣式在 replay.css（游標畫在 iframe 外面，insertStyleRules 管不到）。
  * - 事件提示：播到角色、情境、動作、重設時，在錄到的畫面右上角顯示 3 秒，最多 3 則；跳轉時重播的舊事件不提示。
  */
-export function ReplayPlayer({ events, startAt, initialSpeed, marks, onTimeChange, ref }: ReplayPlayerProps) {
+export function ReplayPlayer({
+  events,
+  startAt,
+  initialSpeed,
+  marks,
+  onTimeChange,
+  autoPlay = true,
+  hideControls = false,
+  onReady,
+  onLoadError,
+  ref,
+}: ReplayPlayerProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const mountRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<PlayerInstance | null>(null);
@@ -73,7 +113,9 @@ export function ReplayPlayer({ events, startAt, initialSpeed, marks, onTimeChang
   const clearToastsRef = useRef<() => void>(() => {});
   const timeRef = useRef(startAt ?? 0);
   /** 建立播放器後要不要直接播放：第一次直接播；事件換了（編輯錄製後）重新載入時停在原本的時間點 */
-  const autoPlayRef = useRef(true);
+  const autoPlayRef = useRef(autoPlay);
+  const onReadyRef = useRef(onReady);
+  const onLoadErrorRef = useRef(onLoadError);
 
   const [load, setLoad] = useState<LoadState>({ status: "loading" });
   const [time, setTime] = useState(startAt ?? 0);
@@ -84,10 +126,16 @@ export function ReplayPlayer({ events, startAt, initialSpeed, marks, onTimeChang
   const [skipInactive, setSkipInactive] = useState(true);
   const [toasts, setToasts] = useState<ReplayToast[]>([]);
   const [frame, setFrame] = useState<Box | null>(null);
+  /** 輸出影片中；速度是影片的速度（只用來算剩多久） */
+  const [exporting, setExporting] = useState<{ speed: number } | null>(null);
+  const showToastsRef = useRef(true);
+  const cancelExportRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     onTimeRef.current = onTimeChange;
-  }, [onTimeChange]);
+    onReadyRef.current = onReady;
+    onLoadErrorRef.current = onLoadError;
+  }, [onTimeChange, onReady, onLoadError]);
 
   // 建立播放器（events 換了就重建）
   useEffect(() => {
@@ -155,7 +203,7 @@ export function ReplayPlayer({ events, startAt, initialSpeed, marks, onTimeChang
         });
         player.addEventListener("event-cast", (event) => {
           const toast = toastOf(event as eventWithTime, first.timestamp, replayer.getCurrentTime());
-          if (toast) showToast(toast);
+          if (toast && showToastsRef.current) showToast(toast);
         });
         // 錄到的畫面換了大小（換頁、視窗縮放）時，播放器會重算縮放，提示的位置也跟著重算
         replayer.on("resize", measureFrame);
@@ -173,15 +221,18 @@ export function ReplayPlayer({ events, startAt, initialSpeed, marks, onTimeChang
         measureFrame();
         // 直接開始播放；從計時點進來時從那個時間開始
         player.goto(startAtRef.current ?? 0, autoPlayRef.current);
+        onReadyRef.current?.();
       })
       .catch((error: unknown) => {
         if (cancelled) return;
         console.error("[StepTrace] 播放器載入失敗", error);
         setLoad({ status: "error", message: error instanceof Error ? error.message : String(error) });
+        onLoadErrorRef.current?.(error instanceof Error ? error : new Error(String(error)));
       });
 
     return () => {
       cancelled = true;
+      cancelExportRef.current?.();
       // 播放器已經建好、事件換了時，新的播放器從目前的時間點開始、不自動播放
       if (playerRef.current) {
         startAtRef.current = timeRef.current;
@@ -215,7 +266,70 @@ export function ReplayPlayer({ events, startAt, initialSpeed, marks, onTimeChang
     player.goto(ms, play);
   };
 
+  const exportVideo = async (options: VideoOptions, shared?: VideoSession): Promise<VideoResult> => {
+    const player = playerRef.current;
+    const element = mountRef.current?.querySelector(".replayer-wrapper");
+    if (!player || !element) throw new Error("播放器還沒準備好");
+    if (cancelExportRef.current) throw new Error("正在輸出影片");
+    let cancel: () => void = () => {};
+    const cancelled = new Promise<never>((_, reject) => {
+      cancel = () => reject(new VideoCancelledError());
+    });
+    cancelled.catch(() => undefined);
+    cancelExportRef.current = cancel;
+
+    const before = { time: timeRef.current, speed: speedRef.current };
+    const skipChanged = options.skipInactive !== skipInactive;
+    let session: VideoSession | null = null;
+    let started = false;
+    try {
+      if (playing) player.toggle();
+      // 分享視窗要由點擊觸發，前面不能有 await
+      session = shared ?? (await openVideoSession(options.quality));
+      const interrupted = Promise.race([cancelled, session.failed]);
+      interrupted.catch(() => undefined);
+
+      started = true;
+      setExporting({ speed: options.speed });
+      showToastsRef.current = options.toasts;
+      if (skipChanged) player.toggleSkipInactive();
+      player.setSpeed(options.speed);
+      // 先回到開頭再等畫面穩定，影片才不會閃到原本的畫面
+      const startMs = videoStartMs(events);
+      seek(startMs, false);
+      const clip = await Promise.race([session.prepare(element), interrupted]);
+
+      const finished = new Promise<void>((resolve) => {
+        const replayer = player.getReplayer();
+        const onFinish = () => {
+          replayer.off("finish", onFinish);
+          resolve();
+        };
+        replayer.on("finish", onFinish);
+      });
+      clip.start();
+      player.goto(startMs, true);
+      await Promise.race([finished, interrupted]);
+      await Promise.race([wait(EXPORT_TAIL_MS), interrupted]);
+      return await Promise.race([clip.finish(), interrupted]);
+    } finally {
+      session?.discard();
+      if (!shared) session?.close();
+      cancelExportRef.current = null;
+      showToastsRef.current = true;
+      setExporting(null);
+      // 播放器還在（沒有離開回放畫面）才還原
+      if (started && playerRef.current === player) {
+        if (skipChanged) player.toggleSkipInactive();
+        player.setSpeed(before.speed);
+        seek(before.time, false);
+      }
+    }
+  };
+
   useImperativeHandle(ref, () => ({
+    exportVideo,
+    cancelExport: () => cancelExportRef.current?.(),
     seek,
     currentTime: () => timeRef.current,
     speed: () => speedRef.current,
@@ -283,27 +397,31 @@ export function ReplayPlayer({ events, startAt, initialSpeed, marks, onTimeChang
           ))}
         </div>
       </div>
-      <ControlBar
-        playing={playing}
-        time={time}
-        total={total}
-        speed={speed}
-        skipInactive={skipInactive}
-        marks={marks}
-        disabled={!ready}
-        onToggle={() => playerRef.current?.toggle()}
-        onSeek={(ms) => seek(ms)}
-        onSpeedChange={(next) => {
-          speedRef.current = next;
-          setSpeed(next);
-          playerRef.current?.setSpeed(next);
-        }}
-        onSkipInactiveChange={(next) => {
-          if (next === skipInactive) return;
-          setSkipInactive(next);
-          playerRef.current?.toggleSkipInactive();
-        }}
-      />
+      {hideControls ? null : exporting ? (
+        <ExportBar time={time} total={total} speed={exporting.speed} onCancel={() => cancelExportRef.current?.()} />
+      ) : (
+        <ControlBar
+          playing={playing}
+          time={time}
+          total={total}
+          speed={speed}
+          skipInactive={skipInactive}
+          marks={marks}
+          disabled={!ready}
+          onToggle={() => playerRef.current?.toggle()}
+          onSeek={(ms) => seek(ms)}
+          onSpeedChange={(next) => {
+            speedRef.current = next;
+            setSpeed(next);
+            playerRef.current?.setSpeed(next);
+          }}
+          onSkipInactiveChange={(next) => {
+            if (next === skipInactive) return;
+            setSkipInactive(next);
+            playerRef.current?.toggleSkipInactive();
+          }}
+        />
+      )}
     </section>
   );
 }

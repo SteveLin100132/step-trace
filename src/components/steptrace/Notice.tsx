@@ -19,6 +19,8 @@ type NoticeProps = {
   defaultExpanded?: boolean;
   /** 文字後面的動作，例如「知道了」 */
   action?: { label: string; onClick: () => void };
+  /** 第二個動作，例如「仍要下載」 */
+  secondaryAction?: { label: string; onClick: () => void };
   className?: string;
 };
 
@@ -26,7 +28,7 @@ type NoticeProps = {
  * 提示列：6px 圓角、12px 字，警告／成功／錯誤三色淺底配墨字，一定有圖示和文字（不只靠顏色）。
  * error 用 role="alert"，其他用 role="status"。
  */
-export function Notice({ tone, icon, children, details, defaultExpanded = false, action, className }: NoticeProps) {
+export function Notice({ tone, icon, children, details, defaultExpanded = false, action, secondaryAction, className }: NoticeProps) {
   const [expanded, setExpanded] = React.useState(defaultExpanded);
   const detailsId = React.useId();
   const { box, Icon } = tones[tone];
@@ -64,6 +66,14 @@ export function Notice({ tone, icon, children, details, defaultExpanded = false,
             {" "}
             <button type="button" className={linkClass} onClick={action.onClick}>
               {action.label}
+            </button>
+          </>
+        ) : null}
+        {secondaryAction ? (
+          <>
+            {" "}
+            <button type="button" className={cn(linkClass, "ml-s2")} onClick={secondaryAction.onClick}>
+              {secondaryAction.label}
             </button>
           </>
         ) : null}
