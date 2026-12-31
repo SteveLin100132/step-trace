@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowUpDown, CalendarDays, Download, FileUp, Globe, HardDrive, Package, Search, SquareCheck, Trash2, X } from "lucide-react";
+import { ArrowUpDown, CalendarDays, Clapperboard, Download, FileUp, Globe, HardDrive, Package, Search, SquareCheck, Trash2, X } from "lucide-react";
 import { ConfirmDeleteDialog, Notice, ReplayModeToggle, summarizeRecordings, SummaryBoard } from "@/components/steptrace";
 import { Button, TextLink } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,7 +9,7 @@ import { openReplay } from "@/lib/background/client";
 import { RECORDINGS_ROUTE } from "@/lib/manager";
 import { NOT_RECORDED, SIZE_WARNING_STEP, type RecordingMeta } from "@/lib/recording";
 import { deleteRecordings, dismissSizeWarning } from "@/lib/storage";
-import { downloadBlob, exportJson, exportZip, importFiles } from "@/lib/transfer";
+import { batchOutcomeText, downloadBlob, exportJson, exportZip, importFiles, type VideoOptions } from "@/lib/transfer";
 import { useReplayMode } from "@/lib/ui/hooks";
 import { cn } from "@/lib/utils";
 import { EditRecording } from "../EditRecording";
@@ -48,6 +48,8 @@ import {
   UNKNOWN_HOST,
 } from "./model";
 import { RecordingsTable, type TableLayout } from "./RecordingsTable";
+import { useVideoBatch } from "./useVideoBatch";
+import { VideoBatchDialog, VideoBatchScreen } from "./VideoBatchScreen";
 
 /** 視窗比這個窄時，網域、角色收進操作情境下方的小字（小視窗預設 1100px，拉窄到約 800px） */
 const COMPACT_QUERY = "(max-width: 960px)";
@@ -192,6 +194,20 @@ export function RecordingsPage({ active = true, incomingHost }: { active?: boole
     }
   };
 
+  // 勾選後輸出影片（任務 23）
+  const videoBatch = useVideoBatch();
+  const [pendingVideos, setPendingVideos] = useState<readonly RecordingMeta[] | null>(null);
+  const startVideos = (list: readonly RecordingMeta[], options: VideoOptions) => {
+    setPendingVideos(null);
+    setActionError(null);
+    videoBatch.start(list, options).catch((error: unknown) => fail("沒辦法輸出影片", error));
+  };
+  const videoOutcome = videoBatch.outcome;
+  /** 沒完成的那幾段（之後被刪掉的不算） */
+  const videoRetry = videoOutcome
+    ? videoOutcome.result.failed.map((f) => f.meta).filter((meta) => metas.some((m) => m.id === meta.id))
+    : [];
+
   const confirmDelete = async () => {
     const targets = pendingDelete ?? [];
     const targetIds = new Set(targets.map((m) => m.id));
@@ -234,7 +250,7 @@ export function RecordingsPage({ active = true, incomingHost }: { active?: boole
     }
   }, []);
 
-  const dragging = usePageFileDrop((files) => void runImport(files), active);
+  const dragging = usePageFileDrop((files) => void runImport(files), active && !videoBatch.run);
 
   const totalSize = metas.reduce((sum, m) => sum + m.size, 0);
   const today = useToday();
@@ -302,6 +318,25 @@ export function RecordingsPage({ active = true, incomingHost }: { active?: boole
             action={importResult.tone === "success" ? undefined : { label: "關閉", onClick: () => setImportResult(null) }}
           >
             {importResult.text}
+          </Notice>
+        )}
+        {videoOutcome && (
+          <Notice
+            tone={videoOutcome.result.failed.length > 0 || videoOutcome.result.done.length === 0 ? "warn" : "success"}
+            details={
+              videoOutcome.result.failed.length > 0
+                ? videoOutcome.result.failed.map((f) => `${f.meta.name}：${f.reason}`)
+                : undefined
+            }
+            defaultExpanded
+            action={
+              videoRetry.length > 0
+                ? { label: `重試這 ${videoRetry.length} 段`, onClick: () => startVideos(videoRetry, videoOutcome.options) }
+                : { label: "知道了", onClick: videoBatch.clearOutcome }
+            }
+            secondaryAction={videoRetry.length > 0 ? { label: "知道了", onClick: videoBatch.clearOutcome } : undefined}
+          >
+            {batchOutcomeText(videoOutcome.result)}
           </Notice>
         )}
         {actionError && (
@@ -388,6 +423,10 @@ export function RecordingsPage({ active = true, incomingHost }: { active?: boole
             <Package aria-hidden />
             匯出所選（zip）
           </Button>
+          <Button onClick={() => setPendingVideos(selectedVisible)}>
+            <Clapperboard aria-hidden />
+            輸出影片…
+          </Button>
           <Button variant="danger" onClick={() => setPendingDelete(selectedVisible)}>
             <Trash2 aria-hidden />
             刪除所選
@@ -463,6 +502,8 @@ export function RecordingsPage({ active = true, incomingHost }: { active?: boole
       />
 
       {dragging && <DropOverlay />}
+      <VideoBatchDialog items={pendingVideos} onClose={() => setPendingVideos(null)} onStart={startVideos} />
+      <VideoBatchScreen batch={videoBatch} />
     </main>
   );
 }

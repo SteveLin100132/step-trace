@@ -1,4 +1,4 @@
-import { ArrowLeft, Download, Eye, EyeOff, MonitorPlay, Pencil, Trash2 } from "lucide-react";
+import { ArrowLeft, ChevronDown, Clapperboard, Download, Eye, EyeOff, FileDown, MonitorPlay, Pencil, Trash2 } from "lucide-react";
 import { browser } from "wxt/browser";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -12,6 +12,7 @@ import {
   type CheckpointsView,
 } from "@/components/steptrace";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { IconButton } from "@/components/ui/icon-button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { SimpleTooltip } from "@/components/ui/tooltip";
@@ -20,11 +21,19 @@ import { managerTitle, RECORDINGS_ROUTE, type ManagerRoute } from "@/lib/manager
 import { formatDuration, RRWEB_VERSION, type eventWithTime, type RecordingMeta } from "@/lib/recording";
 import { durationOf, fileInfoOf, formatTimeRange, isPlayable } from "@/lib/replay";
 import { deleteRecordings, getPref, onPrefsChanged, readEvents, setPref } from "@/lib/storage";
-import { downloadBlob, exportJson } from "@/lib/transfer";
+import {
+  downloadBlob,
+  exportJson,
+  VideoCancelledError,
+  videoFileName,
+  type VideoOptions,
+  type VideoResult,
+} from "@/lib/transfer";
 import { checkpointAt, checkpointsOf } from "@/lib/ui/checkpoints";
 import { EditRecording } from "../EditRecording";
 import { useDocumentTitle, useReplayRecordingPause } from "../hooks";
 import { navigate } from "../router";
+import { ExportVideoDialog, maskWarning } from "./ExportVideoDialog";
 import { ReplayPlayer, type ReplayPlayerHandle } from "./ReplayPlayer";
 import { useReplaySource, type ReplaySource } from "./useReplaySource";
 
@@ -79,18 +88,79 @@ export function ReplayScreen({ route }: { route: ReplayRoute }) {
     }
   };
 
+  // 輸出影片（任務 22）：播放器從頭播一遍並錄下來，期間鎖住會打斷的操作
+  const meta = ready?.meta;
+  const [exportOpen, setExportOpen] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [exported, setExported] = useState<ExportOutcome | null>(null);
+  const downloadVideo = (result: VideoResult) => {
+    if (!meta) return;
+    const fileName = videoFileName(meta, result.mime);
+    downloadBlob(result.blob, fileName);
+    setExported({ kind: "done", fileName, size: result.blob.size });
+  };
+  const exportVideo = async (options: VideoOptions) => {
+    const player = playerRef.current;
+    if (!player) return;
+    setExportOpen(false);
+    setExported(null);
+    setExporting(true);
+    try {
+      const result = await player.exportVideo(options);
+      if (result.missingMs > 0) setExported({ kind: "incomplete", result });
+      else downloadVideo(result);
+    } catch (error) {
+      if (error instanceof VideoCancelledError) return;
+      console.warn("[StepTrace] 輸出影片失敗", error);
+      setExported({ kind: "error", message: error instanceof Error ? error.message : String(error) });
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <div className="flex h-full min-h-0 flex-col bg-ground" data-replay-status={source.status}>
       <ReplayHeader
         source={source}
         onPlayInPage={ready && playable ? () => void playInPage() : undefined}
         switching={switching}
+        busy={exporting}
+        onExportVideo={
+          meta && playable
+            ? () => {
+                playerRef.current?.pause();
+                setExportOpen(true);
+              }
+            : undefined
+        }
         onEditStart={() => playerRef.current?.pause()}
         onEdited={async (meta) => setEdited({ meta, events: await readEvents(meta.id) })}
       />
       {notice || switchError ? (
         <div className="shrink-0 px-s5 pt-s3" data-testid="replay-notice">
           <Notice tone={switchError ? "error" : "warn"}>{switchError ?? notice}</Notice>
+        </div>
+      ) : null}
+      {exported ? (
+        <div className="shrink-0 px-s5 pt-s3" data-testid="export-notice">
+          {exported.kind === "done" ? (
+            <Notice tone="success" action={{ label: "知道了", onClick: () => setExported(null) }}>
+              影片已下載：{exported.fileName}（<span className="num">{(exported.size / 1024 / 1024).toFixed(1)} MB</span>）
+            </Notice>
+          ) : exported.kind === "incomplete" ? (
+            <Notice
+              tone="warn"
+              action={{ label: "重新輸出", onClick: () => setExportOpen(true) }}
+              secondaryAction={{ label: "仍要下載", onClick: () => downloadVideo(exported.result) }}
+            >
+              影片少了約 <span className="num">{(exported.result.missingMs / 1000).toFixed(1)}</span>{" "}
+              秒，可能是輸出時電腦太忙或視窗被縮小。
+            </Notice>
+          ) : (
+            <Notice tone="error" action={{ label: "知道了", onClick: () => setExported(null) }}>
+              沒辦法輸出影片：{exported.message}
+            </Notice>
+          )}
         </div>
       ) : null}
       {ready?.live ? (
@@ -134,7 +204,7 @@ export function ReplayScreen({ route }: { route: ReplayRoute }) {
             currentId={currentId}
             summary={checkpoints.summary || undefined}
             emptyText={ready ? "這段錄製沒有計時點。" : "讀取中…"}
-            onSelect={playable ? (item) => playerRef.current?.seek(item.offset) : undefined}
+            onSelect={playable && !exporting ? (item) => playerRef.current?.seek(item.offset) : undefined}
           />
           <p className="mt-s2 text-11 text-text-3">點一下就跳到那個時間。功能和頁面都沒變的重複頁面事件不列出。</p>
           <MarkLegend className="mt-s3" />
@@ -142,9 +212,24 @@ export function ReplayScreen({ route }: { route: ReplayRoute }) {
           </ScrollArea>
         </aside>
       </div>
+      {ready && meta ? (
+        <ExportVideoDialog
+          open={exportOpen}
+          onOpenChange={setExportOpen}
+          durationMs={meta.durationMs}
+          warning={maskWarning(fileInfoOf(ready.events).maskInputs)}
+          onStart={(options) => void exportVideo(options)}
+        />
+      ) : null}
     </div>
   );
 }
+
+/** 輸出影片的結果：完成、長度不完整（先不下載）、失敗。取消不顯示 */
+type ExportOutcome =
+  | { kind: "done"; fileName: string; size: number }
+  | { kind: "incomplete"; result: VideoResult }
+  | { kind: "error"; message: string };
 
 function EmptyStage({ source }: { source: ReplaySource }) {
   const text =
@@ -174,6 +259,8 @@ function ReplayHeader({
   source,
   onPlayInPage,
   switching,
+  busy = false,
+  onExportVideo,
   onEditStart,
   onEdited,
 }: {
@@ -181,6 +268,10 @@ function ReplayHeader({
   /** 「改在網頁上播」；還不能播時不顯示 */
   onPlayInPage?: () => void;
   switching?: boolean;
+  /** 輸出影片中：鎖住會離開或改變回放的按鈕（要離開先按取消） */
+  busy?: boolean;
+  /** 打開輸出影片的設定；不能播放時沒有 */
+  onExportVideo?: () => void;
   /** 打開編輯對話框時（暫停播放） */
   onEditStart?: () => void;
   /** 編輯儲存後，傳回新的中繼資料 */
@@ -230,7 +321,7 @@ function ReplayHeader({
 
   return (
     <header className="flex h-16 shrink-0 items-center gap-s4 border-b border-line bg-paper px-s5">
-      <Button variant="ghost" onClick={() => navigate(RECORDINGS_ROUTE)}>
+      <Button variant="ghost" disabled={busy} onClick={() => navigate(RECORDINGS_ROUTE)}>
         <ArrowLeft aria-hidden />
         全部錄製
       </Button>
@@ -242,6 +333,7 @@ function ReplayHeader({
           {meta ? (
             <IconButton
               label="編輯名稱與角色"
+              disabled={busy}
               data-action="edit"
               onClick={() => {
                 onEditStart?.();
@@ -292,18 +384,40 @@ function ReplayHeader({
         </p>
       ) : null}
       {onPlayInPage ? (
-        <Button onClick={onPlayInPage} disabled={switching}>
+        <Button onClick={onPlayInPage} disabled={switching || busy}>
           <MonitorPlay aria-hidden />
           {switching ? "切換中…" : "改在網頁上播"}
         </Button>
       ) : null}
       {meta ? (
         <>
-          <Button onClick={download}>
-            <Download aria-hidden />
-            下載 JSON
-          </Button>
-          <IconButton label="刪除這段錄製" tone="danger" onClick={() => setConfirming(true)}>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button disabled={busy}>
+                <Download aria-hidden />
+                下載
+                <ChevronDown aria-hidden />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem
+                icon={<FileDown aria-hidden />}
+                description="可以再匯入 StepTrace"
+                onSelect={() => void download()}
+              >
+                錄製檔（JSON）
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                icon={<Clapperboard aria-hidden />}
+                description="給人看，不能再匯入"
+                disabled={!onExportVideo}
+                onSelect={onExportVideo}
+              >
+                影片（MP4）…
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <IconButton label="刪除這段錄製" tone="danger" disabled={busy} onClick={() => setConfirming(true)}>
             <Trash2 aria-hidden />
           </IconButton>
           <EditRecording
